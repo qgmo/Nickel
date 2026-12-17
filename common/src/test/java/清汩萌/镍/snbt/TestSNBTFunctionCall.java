@@ -30,12 +30,12 @@ package 清汩萌.镍.snbt;
 import io.github.classgraph.ClassGraph;
 import io.github.classgraph.Resource;
 import io.github.classgraph.ScanResult;
-import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.nbt.SNBTReader;
 import moe.qingu.nickel.nbt.operation.SNBTOperations;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import net.minecraft.nbt.NBTTagByteArray;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagInt;
@@ -74,9 +74,9 @@ public final class TestSNBTFunctionCall extends 镍测试 {
      * 解析 SNBT 文本；挂一个无命令分支的弱上下文，使解析失败时 panic 抛 NickelRuntimeException 而非 NPE
      */
     @Nonnull
-    private static NBTTagCompound parseSNBT(final @Nonnull String snbt) throws CommandException {
+    private static NBTTagCompound parseSNBT(final @Nonnull String snbt) throws NickelException {
         final InputReader input = new InputReader(snbt);
-        new CommandContext(input,null,null,null); //构造器会把自身挂到 input 上
+        new ExecuteContext(input,null); //构造器会把自身挂到 input 上
         return SNBTReader.readNBTFromInput(input);
     }
 
@@ -86,7 +86,7 @@ public final class TestSNBTFunctionCall extends 镍测试 {
      */
     @ParameterizedTest
     @MethodSource("pullDataForTestFunctionCall")
-    public void testFunctionCall(final @Nonnull FunctionCallCase c) throws CommandException {
+    public void testFunctionCall(final @Nonnull FunctionCallCase c) throws NickelException {
         if(c.error){
             final NickelRuntimeException e = Assertions.assertThrows(
                     NickelRuntimeException.class,
@@ -106,7 +106,7 @@ public final class TestSNBTFunctionCall extends 镍测试 {
      * uuid 单参的端到端调用（含与其他键共存），期望值以程序构造直接断言
      */
     @Test
-    public void uuidSingleArgEndToEndTest() throws CommandException {
+    public void uuidSingleArgEndToEndTest() throws NickelException {
         final NBTTagCompound basic = parseSNBT("{id:uuid(\"00000000-0000-0001-0000-000000000002\")}");
         Assertions.assertEquals(new NBTTagIntArray(new int[]{0,1,0,2}),basic.getTag("id"),"uuid-单参基本");
 
@@ -128,7 +128,7 @@ public final class TestSNBTFunctionCall extends 镍测试 {
      * typed array 字面量作函数实参（concat([B;1b,2b],[B;3b])）正常求值
      */
     @Test
-    public void typedArrayArgumentTest() throws CommandException {
+    public void typedArrayArgumentTest() throws NickelException {
         final NBTTagCompound actual = parseSNBT("{r:concat([B;1b,2b],[B;3b])}");
         Assertions.assertEquals(new NBTTagByteArray(new byte[]{1,2,3}),actual.getTag("r"));
     }

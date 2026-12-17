@@ -30,7 +30,7 @@ package 清汩萌.镍.snbt;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.nbt.i18n.NBTPathI18n;
 import moe.qingu.nickel.nbt.path.NBTPath;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagByte;
 import net.minecraft.nbt.NBTTagByteArray;
@@ -100,7 +100,7 @@ public final class TestNBTPathModify extends 镍测试 {
     }
 
     @Nonnull
-    private NBTPath path(final @Nonnull String raw) throws CommandException {
+    private NBTPath path(final @Nonnull String raw) throws NickelException {
         return NBTPathTestSupport.parse(raw);
     }
 
@@ -116,7 +116,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * set 新建键与覆盖已有键
      */
     @Test
-    public void setNewAndOverwriteTest() throws CommandException {
+    public void setNewAndOverwriteTest() throws NickelException {
         Assertions.assertEquals(1,path("newkey").set(root,new NBTTagInt(7),false));
         Assertions.assertEquals(new NBTTagInt(7),root.getTag("newkey"));
         Assertions.assertEquals(1,path("name").set(root,new NBTTagString("changed"),false));
@@ -130,7 +130,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * set 写入的是 replacement 的拷贝，事后改原标签不影响树
      */
     @Test
-    public void setCopySemanticsTest() throws CommandException {
+    public void setCopySemanticsTest() throws NickelException {
         final NBTTagCompound replacement = new NBTTagCompound();
         replacement.setInteger("v",1);
         path("holder").set(root,replacement,false);
@@ -143,7 +143,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * 多命中：allowMulti=false 抛 SET_FOUND_MULTI，true 时全部写入并计数
      */
     @Test
-    public void setMultiTest() throws CommandException {
+    public void setMultiTest() throws NickelException {
         assertThrowsKey(NBTPathI18n.SET_FOUND_MULTI,
                 () -> path("players[{id:1}].seen").set(root,new NBTTagByte((byte) 1),false));
         Assertions.assertEquals(2,path("players[{id:1}].seen").set(root,new NBTTagByte((byte) 1),true));
@@ -154,7 +154,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * set 的空路径、父路径无命中与末节点不可修改（方法节点）三类失败
      */
     @Test
-    public void setFailuresTest() throws CommandException {
+    public void setFailuresTest() throws NickelException {
         assertThrowsKey(NBTPathI18n.SET_EMPTY,
                 () -> new NBTPath().set(root,new NBTTagInt(1),false));
         assertThrowsKey(NBTPathI18n.SET_NOT_FOUND,
@@ -168,7 +168,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * 键值过滤不匹配时 set 抛 SET_TAG_MISVALUE；对非复合父 set 抛 SET_TAG_MISMATCH
      */
     @Test
-    public void setTagFilterTest() throws CommandException {
+    public void setTagFilterTest() throws NickelException {
         assertThrowsKey(NBTPathI18n.SET_TAG_MISVALUE,
                 () -> path("pos{x:9}").set(root,new NBTTagCompound(),false));
         Assertions.assertEquals(1,path("pos{x:1}").set(root,new NBTTagCompound(),false)); //过滤匹配则替换
@@ -181,7 +181,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * 索引 set：列表命中 / 越界 / 类型不符，以及对复合的下标 set 抛 SET_INDEX_MISMATCH
      */
     @Test
-    public void setIndexListTest() throws CommandException {
+    public void setIndexListTest() throws NickelException {
         Assertions.assertEquals(1,path("list[0]").set(root,new NBTTagString("z"),false));
         Assertions.assertEquals("z",root.getTagList("list",8).getStringTagAt(0));
         Assertions.assertEquals(1,path("list[-1]").set(root,new NBTTagString("w"),false));
@@ -199,7 +199,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * 数组 set：字节数组原地改、类型限制；整数数组接受不大于 INT 的数值；LongArray 走反射原地改
      */
     @Test
-    public void setIndexArrayTest() throws CommandException {
+    public void setIndexArrayTest() throws NickelException {
         Assertions.assertEquals(1,path("bytes[0]").set(root,new NBTTagByte((byte) 9),false));
         Assertions.assertEquals(9,((NBTTagByteArray) root.getTag("bytes")).getByteArray()[0]);
         assertThrowsKey(NBTPathI18n.SET_INDEX_NO_BYTE,
@@ -222,7 +222,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * 列表复合 set：替换匹配项并计数、非复合替换值与字符串列表的类型失败
      */
     @Test
-    public void setListCompoundTest() throws CommandException {
+    public void setListCompoundTest() throws NickelException {
         final NBTTagCompound replacement = new NBTTagCompound();
         replacement.setInteger("id",99);
         Assertions.assertEquals(2,path("players[{id:1}]").set(root,replacement,true));
@@ -240,7 +240,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * [] 对空列表 set 返回 0：列表为空，没有元素可替换
      */
     @Test
-    public void setAllEmptyListTest() throws CommandException {
+    public void setAllEmptyListTest() throws NickelException {
         Assertions.assertEquals(0,path("empty[]").set(root,new NBTTagInt(1),false));
     }
 
@@ -249,7 +249,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * [] 对非空列表 set：清空后填入 N 份拷贝并返回 N
      */
     @Test
-    public void setAllNonEmptyListTest() throws CommandException {
+    public void setAllNonEmptyListTest() throws NickelException {
         Assertions.assertEquals(3,path("list[]").set(root,new NBTTagString("k"),false));
         final NBTTagList list = root.getTagList("list",8);
         Assertions.assertEquals(3,list.tagCount());
@@ -261,7 +261,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * [] 对数组 set：Arrays.fill 原地填充并返回长度
      */
     @Test
-    public void setAllArrayTest() throws CommandException {
+    public void setAllArrayTest() throws NickelException {
         Assertions.assertEquals(3,path("bytes[]").set(root,new NBTTagByte((byte) 7),false));
         for(final byte b:((NBTTagByteArray) root.getTag("bytes")).getByteArray()) Assertions.assertEquals(7,b);
         Assertions.assertEquals(3,path("longs[]").set(root,new NBTTagInt(3),false)); //id<=TAG_LONG 的数值可写入
@@ -279,7 +279,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * insert 头插 / 中插 / 尾插（i==tagCount）后的顺序正确性
      */
     @Test
-    public void insertOrderTest() throws CommandException {
+    public void insertOrderTest() throws NickelException {
         Assertions.assertEquals(1,path("list[0]").insert(root,new NBTTagString("头"),false));
         Assertions.assertEquals(1,path("list[2]").insert(root,new NBTTagString("中"),false));
         Assertions.assertEquals(1,path("list[5]").insert(root,new NBTTagString("尾"),false)); //i==tagCount 尾插
@@ -295,7 +295,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * 负索引 insert：i = tagCount + index
      */
     @Test
-    public void insertNegativeIndexTest() throws CommandException {
+    public void insertNegativeIndexTest() throws NickelException {
         Assertions.assertEquals(1,path("list[-1]").insert(root,new NBTTagString("z"),false));
         final NBTTagList list = root.getTagList("list",8);
         Assertions.assertEquals("z",list.getStringTagAt(2)); //-1 → 3-1=2，插在 c 之前
@@ -307,7 +307,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * 空列表 insert 与各类失败：越界、类型不符、非列表、末节点非索引、空路径、未命中
      */
     @Test
-    public void insertFailuresTest() throws CommandException {
+    public void insertFailuresTest() throws NickelException {
         Assertions.assertEquals(1,path("empty[0]").insert(root,new NBTTagInt(1),false)); //空列表下标 0 == tagCount，可插
         assertThrowsKey(NBTPathI18n.INSERT_INDEX_OUT,
                 () -> path("list[4]").insert(root,new NBTTagString("x"),false));
@@ -330,7 +330,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * 多父分支 insert：allowMulti=false 抛 INSERT_FOUND_MULTI；true 时单点失败被吞、返回成功计数
      */
     @Test
-    public void insertMultiTest() throws CommandException {
+    public void insertMultiTest() throws NickelException {
         assertThrowsKey(NBTPathI18n.INSERT_FOUND_MULTI,
                 () -> path("players[][0]").insert(root,new NBTTagInt(1),false));
         //players[] 扇出 3 个复合，对复合 insert 均失败但被吞，计数 0
@@ -344,7 +344,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * remove 命中删除、键不存在返回 0 不抛
      */
     @Test
-    public void removeTagTest() throws CommandException {
+    public void removeTagTest() throws NickelException {
         Assertions.assertEquals(1,path("name").remove(root,false));
         Assertions.assertFalse(root.hasKey("name"));
         Assertions.assertEquals(0,path("pos.nosuch").remove(root,false)); //父命中、键不存在 → 0
@@ -365,7 +365,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * 索引 remove：列表命中与越界（越界复用 set 的 SET_INDEX_LIST_OUT 键）、数组不支持
      */
     @Test
-    public void removeIndexTest() throws CommandException {
+    public void removeIndexTest() throws NickelException {
         Assertions.assertEquals(1,path("list[1]").remove(root,false));
         final NBTTagList list = root.getTagList("list",8);
         Assertions.assertEquals(2,list.tagCount());
@@ -381,7 +381,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * 列表复合 remove：批量删除计数与相邻匹配项的遍历安全（删除时下标不前进）
      */
     @Test
-    public void removeListCompoundTest() throws CommandException {
+    public void removeListCompoundTest() throws NickelException {
         Assertions.assertEquals(2,path("players[{id:1}]").remove(root,false));
         Assertions.assertEquals(1,root.getTagList("players",10).tagCount());
         Assertions.assertEquals(2,root.getTagList("players",10).getCompoundTagAt(0).getInteger("id"));
@@ -408,7 +408,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * [] 对空列表 remove 返回 0；对非列表抛 REMOVE_ALL_MISMATCH
      */
     @Test
-    public void removeAllEmptyListTest() throws CommandException {
+    public void removeAllEmptyListTest() throws NickelException {
         Assertions.assertEquals(0,path("empty[]").remove(root,false));
         assertThrowsKey(NBTPathI18n.REMOVE_ALL_MISMATCH,
                 () -> path("bytes[]").remove(root,false));
@@ -419,7 +419,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * [] 对非空列表 remove：清空、重置列表类型并返回原 size，之后可追加异型标签
      */
     @Test
-    public void removeAllNonEmptyListTest() throws CommandException {
+    public void removeAllNonEmptyListTest() throws NickelException {
         Assertions.assertEquals(3,path("list[]").remove(root,false));
         final NBTTagList list = root.getTagList("list",8);
         Assertions.assertEquals(0,list.tagCount());
@@ -434,7 +434,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * init 补建父级结构：末节点键不建，返回空集；补建后 set 可直接成功
      */
     @Test
-    public void initNestedCompoundTest() throws CommandException {
+    public void initNestedCompoundTest() throws NickelException {
         final NBTTagCompound blank = new NBTTagCompound();
         final List<NBTBase> res = path("a.b.c").init(blank);
         镍测试._镍日志_.info("init a.b.c 结果数={} 树={}",res.size(),blank);
@@ -449,7 +449,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * init a[]：补建空列表；init a[].b：列表内补建一个含 b 的复合
      */
     @Test
-    public void initListTest() throws CommandException {
+    public void initListTest() throws NickelException {
         final NBTTagCompound blank = new NBTTagCompound();
         Assertions.assertTrue(path("a[]").init(blank).isEmpty());
         Assertions.assertEquals(9,blank.getTag("a").getId()); //补建了空列表（TAG_LIST=9）
@@ -467,7 +467,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * init a[{x:1}].y：a 缺失时由 provide 生成含 {x:1} 的列表，init 后 set 成功
      */
     @Test
-    public void initListCompoundProvideTest() throws CommandException {
+    public void initListCompoundProvideTest() throws NickelException {
         final NBTTagCompound blank = new NBTTagCompound();
         path("a[{x:1}].y").init(blank);
         final NBTTagList list = blank.getTagList("a",10);
@@ -482,7 +482,7 @@ public final class TestNBTPathModify extends 镍测试 {
      * init 对已存在的空列表补建 [{x:1}]：重置类型并填入 filter.toNBT，之后 resolve 命中
      */
     @Test
-    public void initListCompoundOnExistingEmptyListTest() throws CommandException {
+    public void initListCompoundOnExistingEmptyListTest() throws NickelException {
         final List<NBTBase> res = path("empty[{x:1}]").init(root);
         Assertions.assertEquals(1,res.size());
         Assertions.assertEquals(1,root.getTagList("empty",10).getCompoundTagAt(0).getInteger("x"));

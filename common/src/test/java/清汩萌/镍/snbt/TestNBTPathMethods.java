@@ -33,7 +33,7 @@ import moe.qingu.nickel.nbt.path.method.NBTPathArgsProcessor;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethod;
 import moe.qingu.nickel.nbt.path.method.NBTPathMethods;
 import moe.qingu.nickel.text.Texts;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagDouble;
@@ -89,7 +89,7 @@ public final class TestNBTPathMethods extends 镍测试 {
     }
 
     @Nonnull
-    private List<NBTBase> resolve(final @Nonnull String path) throws CommandException {
+    private List<NBTBase> resolve(final @Nonnull String path) throws NickelException {
         return NBTPathTestSupport.parse(path).resolve(root);
     }
 
@@ -143,7 +143,7 @@ public final class TestNBTPathMethods extends 镍测试 {
      * values()：复合返回全部值集合，非复合返回空
      */
     @Test
-    public void valuesTest() throws CommandException {
+    public void valuesTest() throws NickelException {
         final List<NBTBase> vals = resolve("mixed.values()");
         Assertions.assertEquals(4,vals.size());
         Assertions.assertTrue(vals.contains(new NBTTagInt(42)));
@@ -172,7 +172,7 @@ public final class TestNBTPathMethods extends 镍测试 {
      * pattern：字符串全匹配语义（matches 而非 find），扇出过滤
      */
     @Test
-    public void patternStringTest() throws CommandException {
+    public void patternStringTest() throws NickelException {
         Assertions.assertEquals(2,resolve("strings[].pattern(\"fo.\")").size()); //foo、fob
         Assertions.assertEquals(1,resolve("strings[].pattern(\"bar\")").size());
         Assertions.assertTrue(resolve("strings[].pattern(\"fo\")").isEmpty()); //全匹配：前缀命中不算
@@ -184,7 +184,7 @@ public final class TestNBTPathMethods extends 镍测试 {
      * pattern 作用于数值：Float/Double 用小数文本，其余 Primitive 用 getLong 十进制文本；复合为空
      */
     @Test
-    public void patternNumericTest() throws CommandException {
+    public void patternNumericTest() throws NickelException {
         Assertions.assertEquals(1,resolve("half.pattern(\"1\\\\.5\")").size()); //double 1.5 → "1.5"
         Assertions.assertEquals(1,resolve("quarter.pattern(\"0\\\\.25\")").size()); //float 0.25 → "0.25"
         Assertions.assertEquals(1,resolve("num.pattern(\"42\")").size()); //int 42 → getLong → "42"
@@ -212,7 +212,7 @@ public final class TestNBTPathMethods extends 镍测试 {
      * match：以字面量矩阵过滤标签本身，类型严格（int 42 不匹配字符串 "42"）
      */
     @Test
-    public void matchTest() throws CommandException {
+    public void matchTest() throws NickelException {
         Assertions.assertEquals(1,resolve("num.match(42)").size());
         Assertions.assertTrue(resolve("num.match(43)").isEmpty());
         Assertions.assertTrue(resolve("num.match(\"42\")").isEmpty()); //类型严格：字符串矩阵不匹配 int
@@ -227,7 +227,7 @@ public final class TestNBTPathMethods extends 镍测试 {
      * type：按名字（大小写不敏感）过滤，NUMBER 为 isAssignableFrom 继承语义
      */
     @Test
-    public void typeByNameTest() throws CommandException {
+    public void typeByNameTest() throws NickelException {
         Assertions.assertEquals(1,resolve("mixed.values().type(\"STRING\")").size());
         Assertions.assertEquals(1,resolve("mixed.values().type(\"int\")").size()); //大小写不敏感
         Assertions.assertEquals(2,resolve("mixed.values().type(\"NUMBER\")").size()); //int + double
@@ -241,7 +241,7 @@ public final class TestNBTPathMethods extends 镍测试 {
      * type：按 NBT 类型编号过滤（3=INT、8=STRING、10=COMPOUND）
      */
     @Test
-    public void typeByIdTest() throws CommandException {
+    public void typeByIdTest() throws NickelException {
         Assertions.assertEquals(1,resolve("mixed.values().type(3)").size());
         Assertions.assertEquals(1,resolve("mixed.values().type(8)").size());
         Assertions.assertEquals(1,resolve("mixed.values().type(10)").size());
@@ -254,10 +254,10 @@ public final class TestNBTPathMethods extends 镍测试 {
      */
     @Test
     public void processorBadArgsTest(){
-        Assertions.assertThrows(CommandException.class,() -> NBTPathTestSupport.parse("a.type(99)"));
-        Assertions.assertThrows(CommandException.class,() -> NBTPathTestSupport.parse("a.type(-1)"));
-        Assertions.assertThrows(CommandException.class,() -> NBTPathTestSupport.parse("a.type(\"XYZ\")"));
-        Assertions.assertThrows(CommandException.class,() -> NBTPathTestSupport.parse("a.pattern(\"[\")"));
+        Assertions.assertThrows(NickelException.class,() -> NBTPathTestSupport.parse("a.type(99)"));
+        Assertions.assertThrows(NickelException.class,() -> NBTPathTestSupport.parse("a.type(-1)"));
+        Assertions.assertThrows(NickelException.class,() -> NBTPathTestSupport.parse("a.type(\"XYZ\")"));
+        Assertions.assertThrows(NickelException.class,() -> NBTPathTestSupport.parse("a.pattern(\"[\")"));
     }
 
     // ======================== 自定义注册 ========================
@@ -268,7 +268,7 @@ public final class TestNBTPathMethods extends 镍测试 {
      */
     @Test
     @SuppressWarnings("unchecked")
-    public void registerCustomMethodTest() throws CommandException {
+    public void registerCustomMethodTest() throws NickelException {
         if(NBTPathMethods.resolveMethod("cl-custom-echo",new NBTBase[0]) == null){ //守卫：注册表全局，重复注册会触发错误日志
             final NBTPathMethod echo = args -> Collections.singletonList(args[0]);
             NBTPathMethods.register("cl-custom-echo",new NBTFunctionType((Class<? extends NBTBase>[]) new Class<?>[0]),echo);
@@ -285,7 +285,7 @@ public final class TestNBTPathMethods extends 镍测试 {
      */
     @Test
     @SuppressWarnings("unchecked")
-    public void registerCustomProcessorTest() throws CommandException {
+    public void registerCustomProcessorTest() throws NickelException {
         if(NBTPathMethods.resolveProcessor("cl-custom-const",new NBTBase[]{new NBTTagString("x")}) == null){
             final NBTPathArgsProcessor constant = args -> tag -> Collections.singletonList(new NBTTagString(((NBTTagString) args[0]).getString()));
             NBTPathMethods.register("cl-custom-const",new NBTFunctionType((Class<? extends NBTBase>[]) new Class<?>[]{NBTTagString.class}),constant);
@@ -309,8 +309,8 @@ public final class TestNBTPathMethods extends 镍测试 {
             };
             NBTPathMethods.register("cl-custom-fail",new NBTFunctionType((Class<? extends NBTBase>[]) new Class<?>[0]),failing);
         }
-        final CommandException e = Assertions.assertThrows(
-                CommandException.class,
+        final NickelException e = Assertions.assertThrows(
+                NickelException.class,
                 () -> NBTPathTestSupport.parse("a.cl-custom-fail()")
         );
         NBTPathTestSupport.assertInfoHasKey(e, NBTPathI18n.METHOD_PROCESS_ERR);

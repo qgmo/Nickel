@@ -30,7 +30,7 @@ package 清汩萌.镍.snbt;
 import io.github.classgraph.ClassGraph;
 import io.github.classgraph.Resource;
 import io.github.classgraph.ScanResult;
-import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.reader.InputReader;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagByte;
@@ -80,7 +80,7 @@ public final class SNBTTestSupport {
     @Nonnull
     public static InputReader newInput(final @Nonnull String raw){
         final InputReader reader = new InputReader(raw);
-        new CommandContext(reader,null,null,null); //构造器内部会把自身 set 给 reader
+        new ExecuteContext(reader,null); //构造器内部会把自身 set 给 reader
         return reader;
     }
 
