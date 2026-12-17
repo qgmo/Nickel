@@ -27,9 +27,9 @@
 
 package 清汩萌.镍.reader;
 
-import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -50,7 +50,7 @@ public final class TestInputReaderNumber {
 
     private static @Nonnull InputReader withContext(final @Nonnull String input){
         final @Nonnull InputReader reader = new InputReader(input);
-        new CommandContext(reader,null,null,null);//构造器自动 input.setContext(this)
+        new ExecuteContext(reader,null);//构造器自动 input.setContext(this)
         return reader;
     }
 
@@ -104,7 +104,7 @@ public final class TestInputReaderNumber {
     @MethodSource("pullDataForReadIntInvalid")
     public void readIntInvalidTest(final @Nonnull String input){
         final @Nonnull InputReader reader = withContext(input);
-        Assertions.assertThrows(CommandException.class,reader::readInt,"input: "+input);
+        Assertions.assertThrows(NickelException.class,reader::readInt,"input: "+input);
     }
 
     /**
@@ -114,10 +114,10 @@ public final class TestInputReaderNumber {
     @Test
     public void readIntRollbackTest(){
         final @Nonnull InputReader overflow = withContext("  2147483648");
-        Assertions.assertThrows(CommandException.class,overflow::readInt);
+        Assertions.assertThrows(NickelException.class,overflow::readInt);
         Assertions.assertEquals(2,overflow.getCursor());//回滚到空白之后
         final @Nonnull InputReader dotted = withContext("1.5");
-        Assertions.assertThrows(CommandException.class,dotted::readInt);
+        Assertions.assertThrows(NickelException.class,dotted::readInt);
         Assertions.assertEquals(0,dotted.getCursor());
     }
 
@@ -148,10 +148,10 @@ public final class TestInputReaderNumber {
     @Test
     public void readLongInvalidTest(){
         final @Nonnull InputReader overflow = withContext("9223372036854775808");
-        Assertions.assertThrows(CommandException.class,overflow::readLong);
+        Assertions.assertThrows(NickelException.class,overflow::readLong);
         Assertions.assertEquals(0,overflow.getCursor());
-        Assertions.assertThrows(CommandException.class,withContext("1.0")::readLong);
-        Assertions.assertThrows(CommandException.class,withContext("")::readLong);
+        Assertions.assertThrows(NickelException.class,withContext("1.0")::readLong);
+        Assertions.assertThrows(NickelException.class,withContext("")::readLong);
     }
 
     public static @Nonnull Stream<Arguments> pullDataForReadDoubleValid(){
@@ -213,7 +213,7 @@ public final class TestInputReaderNumber {
     @MethodSource("pullDataForReadDoubleInvalid")
     public void readDoubleInvalidTest(final @Nonnull String input){
         final @Nonnull InputReader reader = withContext(input);
-        Assertions.assertThrows(CommandException.class,reader::readDouble,"input: "+input);
+        Assertions.assertThrows(NickelException.class,reader::readDouble,"input: "+input);
     }
 
     /**
@@ -223,7 +223,7 @@ public final class TestInputReaderNumber {
     @Test
     public void readDoubleRollbackTest(){
         final @Nonnull InputReader reader = withContext(" ..");
-        Assertions.assertThrows(CommandException.class,reader::readDouble);
+        Assertions.assertThrows(NickelException.class,reader::readDouble);
         Assertions.assertEquals(1,reader.getCursor());
     }
 
@@ -284,7 +284,7 @@ public final class TestInputReaderNumber {
     @MethodSource("pullDataForReadBooleanInvalid")
     public void readBooleanInvalidTest(final @Nonnull String input){
         final @Nonnull InputReader reader = withContext(input);
-        Assertions.assertThrows(CommandException.class,reader::readBoolean,"input: "+input);
+        Assertions.assertThrows(NickelException.class,reader::readBoolean,"input: "+input);
     }
 
     /**

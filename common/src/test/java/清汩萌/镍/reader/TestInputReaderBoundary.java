@@ -27,10 +27,10 @@
 
 package 清汩萌.镍.reader;
 
-import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import 清汩萌.镍.镍测试;
@@ -48,7 +48,7 @@ public final class TestInputReaderBoundary {
 
     private static @Nonnull InputReader withContext(final @Nonnull String input){
         final @Nonnull InputReader reader = new InputReader(input);
-        new CommandContext(reader,null,null,null);//构造器自动 input.setContext(this)
+        new ExecuteContext(reader,null);//构造器自动 input.setContext(this)
         return reader;
     }
 
@@ -101,8 +101,8 @@ public final class TestInputReaderBoundary {
     public void subReaderContextIndependenceTest(){
         final @Nonnull InputReader parent = withContext("\"x");
         final @Nonnull InputReader child = new InputReader(parent.getSubInput(0));
-        Assertions.assertThrows(CommandException.class,parent::readString);//父有 context，正常 panic
-        Assertions.assertThrows(CommandException.class,child::readString);//子无 context，走无上下文保护
+        Assertions.assertThrows(NickelException.class,parent::readString);//父有 context，正常 panic
+        Assertions.assertThrows(NickelException.class,child::readString);//子无 context，走无上下文保护
     }
 
     /**
@@ -136,7 +136,7 @@ public final class TestInputReaderBoundary {
     @Test
     public void readStringUnclosedCursorTest(){
         final @Nonnull InputReader reader = withContext("\"abc");
-        Assertions.assertThrows(CommandException.class,reader::readString);
+        Assertions.assertThrows(NickelException.class,reader::readString);
         Assertions.assertEquals(reader.getLength(),reader.getCursor());//停在 EOF
     }
 
@@ -147,7 +147,7 @@ public final class TestInputReaderBoundary {
     @Test
     public void readStringTruncatedEscapeCursorTest(){
         final @Nonnull InputReader reader = withContext("\"a\\");
-        Assertions.assertThrows(CommandException.class,reader::readString);
+        Assertions.assertThrows(NickelException.class,reader::readString);
         Assertions.assertEquals(3,reader.getCursor());//引号、a、反斜杠均已消费
     }
 
@@ -158,7 +158,7 @@ public final class TestInputReaderBoundary {
     @Test
     public void readEscapeTruncatedHexCursorTest(){
         final @Nonnull InputReader reader = withContext("x4");
-        Assertions.assertThrows(CommandException.class,reader::readEscape);
+        Assertions.assertThrows(NickelException.class,reader::readEscape);
         Assertions.assertEquals(1,reader.getCursor());//'x' 已消费，'4' 未动
     }
 
@@ -169,7 +169,7 @@ public final class TestInputReaderBoundary {
     @Test
     public void readIntFixedInvalidDigitCursorTest(){
         final @Nonnull InputReader reader = withContext("4G");
-        Assertions.assertThrows(CommandException.class,() -> reader.readInt(2,4));
+        Assertions.assertThrows(NickelException.class,() -> reader.readInt(2,4));
         Assertions.assertEquals(2,reader.getCursor());//非法位 'G' 也被消费
     }
 
@@ -180,7 +180,7 @@ public final class TestInputReaderBoundary {
     @Test
     public void readBooleanFailureCursorTest(){
         final @Nonnull InputReader reader = withContext("yes tail");
-        Assertions.assertThrows(CommandException.class,reader::readBoolean);
+        Assertions.assertThrows(NickelException.class,reader::readBoolean);
         Assertions.assertEquals(3,reader.getCursor());//"yes" 已整体消费
         Assertions.assertEquals("tail",reader.readToken());//后续读取仍连贯
     }
@@ -192,7 +192,7 @@ public final class TestInputReaderBoundary {
     @Test
     public void readUnicodeNameUnclosedCursorTest(){
         final @Nonnull InputReader reader = withContext("{ABC");
-        Assertions.assertThrows(CommandException.class,reader::readUnicodeName);
+        Assertions.assertThrows(NickelException.class,reader::readUnicodeName);
         Assertions.assertEquals(4,reader.getCursor());//'{' 与名字字符均已消费
     }
 
@@ -203,7 +203,7 @@ public final class TestInputReaderBoundary {
     @Test
     public void readEscapeOctalFallbackFailureCursorTest(){
         final @Nonnull InputReader reader = withContext("q12");
-        Assertions.assertThrows(CommandException.class,reader::readEscape);
+        Assertions.assertThrows(NickelException.class,reader::readEscape);
         Assertions.assertEquals(1,reader.getCursor());//read 'q' → unread → readInt 再 read 'q' 后 panic
     }
 
@@ -214,7 +214,7 @@ public final class TestInputReaderBoundary {
     @Test
     public void readIntFailureRecoveryTest() throws Exception {
         final @Nonnull InputReader reader = withContext("1.5 x");
-        Assertions.assertThrows(CommandException.class,reader::readInt);
+        Assertions.assertThrows(NickelException.class,reader::readInt);
         Assertions.assertEquals(0,reader.getCursor());//回滚到起点
         Assertions.assertEquals(1.5,reader.readDouble(),EPSILON_DOUBLE);//换 readDouble 成功
         Assertions.assertEquals("x",reader.readToken());
@@ -520,19 +520,19 @@ public final class TestInputReaderBoundary {
     @Test
     public void emptyReaderFailureCursorSweepTest(){
         final @Nonnull InputReader reader = withContext("");
-        Assertions.assertThrows(CommandException.class,reader::readBoolean);
+        Assertions.assertThrows(NickelException.class,reader::readBoolean);
         Assertions.assertEquals(0,reader.getCursor());
-        Assertions.assertThrows(CommandException.class,reader::readInt);
+        Assertions.assertThrows(NickelException.class,reader::readInt);
         Assertions.assertEquals(0,reader.getCursor());
-        Assertions.assertThrows(CommandException.class,reader::readLong);
+        Assertions.assertThrows(NickelException.class,reader::readLong);
         Assertions.assertEquals(0,reader.getCursor());
-        Assertions.assertThrows(CommandException.class,reader::readDouble);
+        Assertions.assertThrows(NickelException.class,reader::readDouble);
         Assertions.assertEquals(0,reader.getCursor());
-        Assertions.assertThrows(CommandException.class,reader::readEscape);
+        Assertions.assertThrows(NickelException.class,reader::readEscape);
         Assertions.assertEquals(0,reader.getCursor());
-        Assertions.assertThrows(CommandException.class,() -> reader.readInt(1,4));
+        Assertions.assertThrows(NickelException.class,() -> reader.readInt(1,4));
         Assertions.assertEquals(0,reader.getCursor());
-        Assertions.assertThrows(CommandException.class,() -> reader.expect('a'));
+        Assertions.assertThrows(NickelException.class,() -> reader.expect('a'));
         Assertions.assertEquals(0,reader.getCursor());
     }
 

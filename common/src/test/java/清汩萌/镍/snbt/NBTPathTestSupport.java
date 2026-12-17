@@ -30,16 +30,17 @@ package 清汩萌.镍.snbt;
 import io.github.classgraph.ClassGraph;
 import io.github.classgraph.Resource;
 import io.github.classgraph.ScanResult;
-import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.nbt.path.NBTPath;
 import moe.qingu.nickel.nbt.path.NBTPathReader;
 import moe.qingu.nickel.nbt.path.NBTPathScanner;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextComponentTranslation;
+import moe.qingu.nickel.command.exception.NickelException;
+import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.ImmutableText;
+import moe.qingu.nickel.text.TranslatableText;
 import org.junit.jupiter.api.Assertions;
 
 import javax.annotation.Nonnull;
@@ -69,7 +70,7 @@ public final class NBTPathTestSupport {
     @Nonnull
     public static InputReader readerOf(final @Nonnull String raw){
         final InputReader input = new InputReader(raw);
-        new CommandContext(input,null,null,null); //构造器会自动 input.setContext(this)，后三参在无分支的 panic 路径上不会被解引用
+        new ExecuteContext(input,null); //构造器会自动 input.setContext(this)，后三参在无分支的 panic 路径上不会被解引用
         return input;
     }
 
@@ -78,7 +79,7 @@ public final class NBTPathTestSupport {
      * 从字符串解析 NBTPath
      */
     @Nonnull
-    public static NBTPath parse(final @Nonnull String raw) throws CommandException {
+    public static NBTPath parse(final @Nonnull String raw) throws NickelException {
         return NBTPathReader.readPathFromInput(readerOf(raw));
     }
 
@@ -86,7 +87,7 @@ public final class NBTPathTestSupport {
      * Claude Generated
      * 对字符串做 NBTPath 语法扫描
      */
-    public static void scan(final @Nonnull String raw) throws CommandException, NickelScanEOFSignal {
+    public static void scan(final @Nonnull String raw) throws NickelException, NickelScanEOFSignal {
         NBTPathScanner.scanPathFromInput(readerOf(raw));
     }
 
@@ -95,30 +96,31 @@ public final class NBTPathTestSupport {
      * 递归收集文本组件树（含格式化参数与兄弟组件）中所有翻译键
      */
     @Nonnull
-    public static Set<String> collectKeys(final @Nullable ITextComponent component){
+    public static Set<String> collectKeys(final @Nullable IText component){
         final Set<String> keys = new HashSet<>();
         walk(component,keys);
         return keys;
     }
 
-    private static void walk(final @Nullable ITextComponent component,final @Nonnull Set<String> keys){
+    private static void walk(final @Nullable IText component,final @Nonnull Set<String> keys){
         if(component == null) return;
-        if(component instanceof TextComponentTranslation){
-            final TextComponentTranslation translation = (TextComponentTranslation) component;
-            keys.add(translation.getKey());
-            for(final Object arg:translation.getFormatArgs())
-                if(arg instanceof ITextComponent) walk((ITextComponent) arg,keys);
+        final ImmutableText text = component.toImmutable();
+        if(text instanceof TranslatableText){
+            final TranslatableText translation = (TranslatableText) text;
+            keys.add(translation.key);
+            if(translation.elements != null)
+                for(final ImmutableText arg:translation.elements) walk(arg,keys);
         }
-        for(final ITextComponent sibling:component.getSiblings()) walk(sibling,keys);
+        for(final IText sibling:text.children()) walk(sibling,keys);
     }
 
     /**
      * Claude Generated
      * 断言异常为 NickelRuntimeException 且其信息组件树含期望翻译键
      */
-    public static void assertInfoHasKey(final @Nonnull CommandException e,final @Nonnull String key){
+    public static void assertInfoHasKey(final @Nonnull NickelException e,final @Nonnull String key){
         Assertions.assertTrue(e instanceof NickelRuntimeException,"期望 NickelRuntimeException，实际 "+e.getClass().getName());
-        final Set<String> keys = collectKeys(((NickelRuntimeException) e).getInformation());
+        final Set<String> keys = collectKeys(((NickelRuntimeException) e).getInformation().provide());
         Assertions.assertTrue(keys.contains(key),"信息组件中找不到键 "+key+"，实际键集："+keys);
     }
 

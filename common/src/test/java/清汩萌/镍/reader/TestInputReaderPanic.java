@@ -28,12 +28,13 @@
 package 清汩萌.镍.reader;
 
 import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.exception.NickelCommandException;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.utils.CommandBranch;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import 清汩萌.镍.镍测试;
@@ -49,7 +50,7 @@ public final class TestInputReaderPanic {
 
     private static @Nonnull InputReader withContext(final @Nonnull String input){
         final @Nonnull InputReader reader = new InputReader(input);
-        new CommandContext(reader,null,null,null);//构造器自动 input.setContext(this)
+        new ExecuteContext(reader,null);//构造器自动 input.setContext(this)
         return reader;
     }
 
@@ -60,7 +61,7 @@ public final class TestInputReaderPanic {
     @Test
     public void panicWithoutContextThrowsCommandExceptionTest(){
         final @Nonnull InputReader reader = new InputReader("abc");
-        Assertions.assertThrows(CommandException.class,() -> reader.expect('x'));
+        Assertions.assertThrows(NickelException.class,() -> reader.expect('x'));
     }
 
     /**
@@ -70,7 +71,7 @@ public final class TestInputReaderPanic {
     @Test
     public void readBooleanWithoutContextCommandExceptionTest(){
         final @Nonnull InputReader reader = new InputReader("yes");
-        Assertions.assertThrows(CommandException.class,reader::readBoolean);
+        Assertions.assertThrows(NickelException.class,reader::readBoolean);
     }
 
     /**
@@ -80,7 +81,7 @@ public final class TestInputReaderPanic {
     @Test
     public void readIntWithoutContextCommandExceptionTest(){
         final @Nonnull InputReader reader = new InputReader("abc");
-        Assertions.assertThrows(CommandException.class,reader::readInt);
+        Assertions.assertThrows(NickelException.class,reader::readInt);
     }
 
     /**
@@ -90,7 +91,7 @@ public final class TestInputReaderPanic {
     @Test
     public void readStringWithoutContextCommandExceptionTest(){
         final @Nonnull InputReader reader = new InputReader("\"a");
-        Assertions.assertThrows(CommandException.class,reader::readString);
+        Assertions.assertThrows(NickelException.class,reader::readString);
     }
 
     /**
@@ -104,8 +105,8 @@ public final class TestInputReaderPanic {
                 NickelRuntimeException.class,
                 () -> reader.panic(0,"nickel.command.syntax.eof")
         );
-        Assertions.assertTrue(e instanceof CommandException);
-        Assertions.assertEquals("nickel.command.exception.base.message",e.getMessage());
+        Assertions.assertTrue(e instanceof NickelException);
+        Assertions.assertEquals("nickel.command.exception.runtime.unknown",e.getMessage());
         镍测试._镍日志_.info("panicNoBranchRuntimeExceptionTest passed: {}",e.getClass().getName());
     }
 
@@ -116,7 +117,7 @@ public final class TestInputReaderPanic {
     @Test
     public void panicDispatchByBranchTest(){
         final @Nonnull InputReader reader = new InputReader("abc");
-        final @Nonnull CommandContext ctx = new CommandContext(reader,null,null,null);
+        final @Nonnull CommandContext ctx = new ExecuteContext(reader,null);
         final @Nonnull CommandBranch branch = new CommandBranch();
         final CommandContext.ContextStack<CommandBranch> stack = ctx.enter(branch);
         final @Nonnull NickelCommandException e = Assertions.assertThrows(
@@ -162,7 +163,7 @@ public final class TestInputReaderPanic {
     @Test
     public void expectEOFTest(){
         final @Nonnull InputReader reader = withContext("");
-        Assertions.assertThrows(CommandException.class,() -> reader.expect('a'));
+        Assertions.assertThrows(NickelException.class,() -> reader.expect('a'));
     }
 
     /**
@@ -183,7 +184,7 @@ public final class TestInputReaderPanic {
     @Test
     public void expectOrEndWrongCharTest(){
         final @Nonnull InputReader reader = withContext("b");
-        Assertions.assertThrows(CommandException.class,() -> reader.expectOrEnd('a'));
+        Assertions.assertThrows(NickelException.class,() -> reader.expectOrEnd('a'));
     }
 
     /**
@@ -209,10 +210,10 @@ public final class TestInputReaderPanic {
     @Test
     public void contextBindingTest(){
         final @Nonnull InputReader reader = new InputReader("abc");
-        final @Nonnull CommandContext ctx = new CommandContext(reader,null,null,null);
+        final @Nonnull CommandContext ctx = new ExecuteContext(reader,null);
         Assertions.assertSame(ctx,reader.getContext());
-        Assertions.assertSame(reader,ctx.getInput());
-        final @Nonnull CommandContext another = new CommandContext(new InputReader(""),null,null,null);
+        Assertions.assertSame(reader,ctx.input);
+        final @Nonnull CommandContext another = new ExecuteContext(new InputReader(""),null);
         reader.setContext(another);
         Assertions.assertSame(another,reader.getContext());
     }

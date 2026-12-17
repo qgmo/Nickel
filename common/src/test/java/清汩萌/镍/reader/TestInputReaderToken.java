@@ -27,11 +27,11 @@
 
 package 清汩萌.镍.reader;
 
-import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -51,7 +51,7 @@ public final class TestInputReaderToken {
 
     private static @Nonnull InputReader withContext(final @Nonnull String input){
         final @Nonnull InputReader reader = new InputReader(input);
-        new CommandContext(reader,null,null,null);//构造器自动 input.setContext(this)
+        new ExecuteContext(reader,null);//构造器自动 input.setContext(this)
         return reader;
     }
 
@@ -262,7 +262,7 @@ public final class TestInputReaderToken {
     @Test
     public void readStringTruncatedEscapeTest(){
         final @Nonnull InputReader reader = withContext("\"a\\");
-        Assertions.assertThrows(CommandException.class,reader::readString);
+        Assertions.assertThrows(NickelException.class,reader::readString);
     }
 
     /**

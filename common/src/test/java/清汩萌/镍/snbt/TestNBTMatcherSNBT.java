@@ -30,12 +30,12 @@ package 清汩萌.镍.snbt;
 import io.github.classgraph.ClassGraph;
 import io.github.classgraph.Resource;
 import io.github.classgraph.ScanResult;
-import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.nbt.SNBTReader;
 import moe.qingu.nickel.nbt.matcher.NBTCompoundMatcher;
 import moe.qingu.nickel.nbt.matcher.NBTMatcher;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import net.minecraft.nbt.NBTTagCompound;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -76,7 +76,7 @@ public final class TestNBTMatcherSNBT extends 镍测试 {
     @Nonnull
     private static InputReader newInput(final @Nonnull String raw){
         final @Nonnull InputReader reader = new InputReader(raw);
-        new CommandContext(reader,null,null,null); //构造器内部会把自身挂到 reader 上
+        new ExecuteContext(reader,null); //构造器内部会把自身挂到 reader 上
         return reader;
     }
 
@@ -109,7 +109,7 @@ public final class TestNBTMatcherSNBT extends 镍测试 {
      */
     @ParameterizedTest
     @MethodSource("pullDataForSNBTMatch")
-    public void snbtEndToEndMatchTest(final @Nonnull SNBT匹配用例 c) throws CommandException {
+    public void snbtEndToEndMatchTest(final @Nonnull SNBT匹配用例 c) throws NickelException {
         final @Nonnull NBTTagCompound matcherNBT = SNBTReader.readNBTFromInput(newInput(c.matcherSNBT));
         final @Nonnull NBTTagCompound target = SNBTReader.readNBTFromInput(newInput(c.targetSNBT));
         final @Nonnull NBTCompoundMatcher matcher = NBTMatcher.toMatcher(matcherNBT,c.strict); //构造期设置，严格模式下重复期望才能保全
@@ -123,7 +123,7 @@ public final class TestNBTMatcherSNBT extends 镍测试 {
      */
     @ParameterizedTest
     @MethodSource("pullDataForSNBTMatch")
-    public void snbtDoubleConvertStableTest(final @Nonnull SNBT匹配用例 c) throws CommandException {
+    public void snbtDoubleConvertStableTest(final @Nonnull SNBT匹配用例 c) throws NickelException {
         final @Nonnull NBTTagCompound matcherNBT = SNBTReader.readNBTFromInput(newInput(c.matcherSNBT));
         final @Nonnull NBTTagCompound target = SNBTReader.readNBTFromInput(newInput(c.targetSNBT));
         final @Nonnull NBTCompoundMatcher matcher = NBTMatcher.toMatcher(matcherNBT,c.strict);
@@ -137,7 +137,7 @@ public final class TestNBTMatcherSNBT extends 镍测试 {
      * 数组 SNBT（[B;...]）端到端进入匹配流程（数组匹配语义由 TestNBTMatcherArray 直接覆盖）
      */
     @Test
-    public void arraySNBTEndToEndTest() throws CommandException {
+    public void arraySNBTEndToEndTest() throws NickelException {
         final @Nonnull NBTTagCompound matcherNBT = SNBTReader.readNBTFromInput(newInput("{arr:[B;1,2]}"));
         final @Nonnull NBTCompoundMatcher matcher = NBTMatcher.toMatcher(matcherNBT);
         final @Nonnull NBTTagCompound target = SNBTReader.readNBTFromInput(newInput("{arr:[B;2,1,1]}"));

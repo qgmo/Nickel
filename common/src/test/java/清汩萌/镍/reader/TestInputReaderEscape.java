@@ -27,10 +27,10 @@
 
 package 清汩萌.镍.reader;
 
-import moe.qingu.nickel.command.context.CommandContext;
+import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -51,7 +51,7 @@ public final class TestInputReaderEscape {
 
     private static @Nonnull InputReader withContext(final @Nonnull String input){
         final @Nonnull InputReader reader = new InputReader(input);
-        new CommandContext(reader,null,null,null);//构造器自动 input.setContext(this)
+        new ExecuteContext(reader,null);//构造器自动 input.setContext(this)
         return reader;
     }
 
@@ -141,7 +141,7 @@ public final class TestInputReaderEscape {
         Assertions.assertEquals(0x0A,reader.readEscape());//八进制 012 = 10
         Assertions.assertEquals(3,reader.getCursor());
         Assertions.assertFalse(reader.canRead());
-        Assertions.assertThrows(CommandException.class,() -> withContext("0").readEscape());//位数不足
+        Assertions.assertThrows(NickelException.class,() -> withContext("0").readEscape());//位数不足
     }
 
     /**
@@ -196,7 +196,7 @@ public final class TestInputReaderEscape {
     @MethodSource("pullDataForEscapeError")
     public void readEscapeErrorTest(final @Nonnull String body){
         final @Nonnull InputReader reader = withContext(body);
-        Assertions.assertThrows(CommandException.class,reader::readEscape,"body: "+body);
+        Assertions.assertThrows(NickelException.class,reader::readEscape,"body: "+body);
     }
 
     /**
@@ -251,7 +251,7 @@ public final class TestInputReaderEscape {
     @Test
     public void scanEscapeSyntaxErrorStillPanicsTest(){
         final @Nonnull InputReader reader = withContext("xZ1");
-        Assertions.assertThrows(CommandException.class,reader::scanEscape);
+        Assertions.assertThrows(NickelException.class,reader::scanEscape);
     }
 
     /**
@@ -277,11 +277,11 @@ public final class TestInputReaderEscape {
     @Test
     public void readIntFixedErrorTest(){
         Assertions.assertThrows(
-                CommandException.class,
+                NickelException.class,
                 () -> withContext("4").readInt(2,4)
         );
         Assertions.assertThrows(
-                CommandException.class,
+                NickelException.class,
                 () -> withContext("4G").readInt(2,4)
         );
     }

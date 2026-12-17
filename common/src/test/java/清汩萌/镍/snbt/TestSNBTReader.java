@@ -30,7 +30,7 @@ package 清汩萌.镍.snbt;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.nbt.SNBTReader;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagByteArray;
 import net.minecraft.nbt.NBTTagCompound;
@@ -66,7 +66,7 @@ public final class TestSNBTReader {
      */
     @ParameterizedTest
     @MethodSource("pullDataForRead")
-    public void readTest(final @Nonnull SNBTTestSupport.SNBTCase data) throws CommandException {
+    public void readTest(final @Nonnull SNBTTestSupport.SNBTCase data) throws NickelException {
         final NBTBase expected = SNBTTestSupport.buildExpected(data.expected);
         final NBTTagCompound actual = parse(data);
         镍测试._镍日志_.info("SNBT read case [{}] input={} expected={} actual={}",data,data.input,expected,actual);
@@ -110,7 +110,7 @@ public final class TestSNBTReader {
      * Claude Generated
      * 按用例的 mode 选择解析入口（compound=readNBTFromInput，single=readSingleNBTFromInput）
      */
-    private static @Nonnull NBTTagCompound parse(final @Nonnull SNBTTestSupport.SNBTCase data) throws CommandException {
+    private static @Nonnull NBTTagCompound parse(final @Nonnull SNBTTestSupport.SNBTCase data) throws NickelException {
         final InputReader input = SNBTTestSupport.newInput(data.input);
         if("single".equals(data.mode)) return SNBTReader.readSingleNBTFromInput(input);
         return SNBTReader.readNBTFromInput(input);
@@ -123,7 +123,7 @@ public final class TestSNBTReader {
      * 测试 64 层嵌套复合标签（栈递归深度）
      */
     @Test
-    public void deepNestingTest() throws CommandException {
+    public void deepNestingTest() throws NickelException {
         final int depth = 64;
         String input = "{v:1}";
         NBTTagCompound expected = new NBTTagCompound();
@@ -144,7 +144,7 @@ public final class TestSNBTReader {
      * 测试超长输入：一万元素整数列表
      */
     @Test
-    public void longListInputTest() throws CommandException {
+    public void longListInputTest() throws NickelException {
         final int size = 10000;
         final StringBuilder builder = new StringBuilder("{l:[");
         for(int i=0;i<size;i++){
@@ -166,7 +166,7 @@ public final class TestSNBTReader {
      * 测试超长输入：五万字符的引号字符串值
      */
     @Test
-    public void longStringInputTest() throws CommandException {
+    public void longStringInputTest() throws NickelException {
         final int size = 50000;
         final StringBuilder value = new StringBuilder(size);
         for(int i=0;i<size;i++) value.append((char) ('a'+i%26));
@@ -182,7 +182,7 @@ public final class TestSNBTReader {
      * 字节数组 [B;1b,2b] 读出 NBTTagByteArray
      */
     @Test
-    public void typedByteArrayTest() throws CommandException {
+    public void typedByteArrayTest() throws NickelException {
         final NBTTagCompound actual = SNBTReader.readNBTFromInput(SNBTTestSupport.newInput("{a:[B;1b,2b]}"));
         final NBTTagCompound expected = new NBTTagCompound();
         expected.setTag("a",new NBTTagByteArray(new byte[]{1,2}));
@@ -194,7 +194,7 @@ public final class TestSNBTReader {
      * 整数数组 [I;1,2,3] 读出 NBTTagIntArray
      */
     @Test
-    public void typedIntArrayTest() throws CommandException {
+    public void typedIntArrayTest() throws NickelException {
         final NBTTagCompound actual = SNBTReader.readNBTFromInput(SNBTTestSupport.newInput("{a:[I;1,2,3]}"));
         final NBTTagCompound expected = new NBTTagCompound();
         expected.setTag("a",new NBTTagIntArray(new int[]{1,2,3}));
@@ -206,7 +206,7 @@ public final class TestSNBTReader {
      * 空长整数数组 [L;] 读出空 NBTTagLongArray
      */
     @Test
-    public void typedLongArrayTest() throws CommandException {
+    public void typedLongArrayTest() throws NickelException {
         final NBTTagCompound actual = SNBTReader.readNBTFromInput(SNBTTestSupport.newInput("{a:[L;]}"));
         final NBTTagCompound expected = new NBTTagCompound();
         expected.setTag("a",new NBTTagLongArray(new long[0]));
@@ -218,7 +218,7 @@ public final class TestSNBTReader {
      * 非空 [L;...] 字面量（元素带或不带 l 后缀）解析为长整型数组
      */
     @Test
-    public void typedLongArrayNonEmptyTest() throws CommandException {
+    public void typedLongArrayNonEmptyTest() throws NickelException {
         final NBTTagCompound expected = new NBTTagCompound();
         expected.setTag("a",new NBTTagLongArray(new long[]{1L,2L}));
         Assertions.assertEquals(expected,
@@ -232,7 +232,7 @@ public final class TestSNBTReader {
      * 小范围装大范围（[I;1b] 的 byte 元素装入 int 数组）合法
      */
     @Test
-    public void typedArraySmallIntoLargeTest() throws CommandException {
+    public void typedArraySmallIntoLargeTest() throws NickelException {
         final NBTTagCompound actual = SNBTReader.readNBTFromInput(SNBTTestSupport.newInput("{a:[I;1b]}"));
         final NBTTagCompound expected = new NBTTagCompound();
         expected.setTag("a",new NBTTagIntArray(new int[]{1}));
@@ -244,7 +244,7 @@ public final class TestSNBTReader {
      * 空字节数组 [B;] 读出空 NBTTagByteArray
      */
     @Test
-    public void emptyTypedArrayTest() throws CommandException {
+    public void emptyTypedArrayTest() throws NickelException {
         final NBTTagCompound actual = SNBTReader.readNBTFromInput(SNBTTestSupport.newInput("{a:[B;]}"));
         final NBTTagCompound expected = new NBTTagCompound();
         expected.setTag("a",new NBTTagByteArray(new byte[0]));
