@@ -70,7 +70,7 @@ public final class NBTPathTestSupport {
     @Nonnull
     public static InputReader readerOf(final @Nonnull String raw){
         final InputReader input = new InputReader(raw);
-        new ExecuteContext(input,null); //构造器会自动 input.setContext(this)，后三参在无分支的 panic 路径上不会被解引用
+        new ExecuteContext(input,new Object()); //构造器会自动 input.setContext(this)，后三参在无分支的 panic 路径上不会被解引用
         return input;
     }
 

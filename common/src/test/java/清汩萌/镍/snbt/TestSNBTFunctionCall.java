@@ -76,7 +76,7 @@ public final class TestSNBTFunctionCall extends 镍测试 {
     @Nonnull
     private static NBTTagCompound parseSNBT(final @Nonnull String snbt) throws NickelException {
         final InputReader input = new InputReader(snbt);
-        new ExecuteContext(input,null); //构造器会把自身挂到 input 上
+        new ExecuteContext(input,new Object()); //构造器会把自身挂到 input 上
         return SNBTReader.readNBTFromInput(input);
     }
 

@@ -76,7 +76,7 @@ public final class TestNBTMatcherSNBT extends 镍测试 {
     @Nonnull
     private static InputReader newInput(final @Nonnull String raw){
         final @Nonnull InputReader reader = new InputReader(raw);
-        new ExecuteContext(reader,null); //构造器内部会把自身挂到 reader 上
+        new ExecuteContext(reader,new Object()); //构造器内部会把自身挂到 reader 上
         return reader;
     }
 

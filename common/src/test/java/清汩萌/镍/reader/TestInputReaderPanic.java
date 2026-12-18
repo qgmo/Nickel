@@ -50,7 +50,7 @@ public final class TestInputReaderPanic {
 
     private static @Nonnull InputReader withContext(final @Nonnull String input){
         final @Nonnull InputReader reader = new InputReader(input);
-        new ExecuteContext(reader,null);//构造器自动 input.setContext(this)
+        new ExecuteContext(reader,new Object());//构造器自动 input.setContext(this)
         return reader;
     }
 
@@ -117,7 +117,7 @@ public final class TestInputReaderPanic {
     @Test
     public void panicDispatchByBranchTest(){
         final @Nonnull InputReader reader = new InputReader("abc");
-        final @Nonnull CommandContext ctx = new ExecuteContext(reader,null);
+        final @Nonnull CommandContext ctx = new ExecuteContext(reader,new Object());
         final @Nonnull CommandBranch branch = new CommandBranch();
         final CommandContext.ContextStack<CommandBranch> stack = ctx.enter(branch);
         final @Nonnull NickelCommandException e = Assertions.assertThrows(
@@ -210,10 +210,10 @@ public final class TestInputReaderPanic {
     @Test
     public void contextBindingTest(){
         final @Nonnull InputReader reader = new InputReader("abc");
-        final @Nonnull CommandContext ctx = new ExecuteContext(reader,null);
+        final @Nonnull CommandContext ctx = new ExecuteContext(reader,new Object());
         Assertions.assertSame(ctx,reader.getContext());
         Assertions.assertSame(reader,ctx.input);
-        final @Nonnull CommandContext another = new ExecuteContext(new InputReader(""),null);
+        final @Nonnull CommandContext another = new ExecuteContext(new InputReader(""),new Object());
         reader.setContext(another);
         Assertions.assertSame(another,reader.getContext());
     }

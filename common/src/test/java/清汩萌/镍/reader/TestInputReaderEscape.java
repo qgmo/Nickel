@@ -51,7 +51,7 @@ public final class TestInputReaderEscape {
 
     private static @Nonnull InputReader withContext(final @Nonnull String input){
         final @Nonnull InputReader reader = new InputReader(input);
-        new ExecuteContext(reader,null);//构造器自动 input.setContext(this)
+        new ExecuteContext(reader,new Object());//构造器自动 input.setContext(this)
         return reader;
     }
 
