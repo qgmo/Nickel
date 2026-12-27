@@ -1,0 +1,16 @@
+name: Check Neume
+on:
+  push:
+    branches:
+      - master
+      - feature/*
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: leanprover/lean-action@v1.8.0
+        with:
+          lake-package-directory: neume
+          axiom-audit: true
