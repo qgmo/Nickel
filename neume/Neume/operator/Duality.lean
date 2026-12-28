@@ -1,0 +1,117 @@
+import Neume.Shadowing
+open Neumatic
+variable {Neume : Type} [Neumatic Neume]
+
+namespace Neume.Operator.Duality
+
+theorem mask_only_shadow_mask (X : Neume) : Shadow # X -> X = # := fun shadow : Shadow # X => by
+  rw [shadow_equivalence] at shadow
+  unfold AdjacentShadow at shadow
+  rw [bypass_law] at shadow
+  exact shadow
+
+theorem unskip_mask_is_mask_or_skip (X : Neume) : X# = # ↔ X = # ∨ X = <> := by
+  have can_or : X# = # -> X = # ∨ X = <> := fun eq => (by
+    match Classical.em (CatchAll X) with
+    |Or.inl catch_all =>(
+      have one : X# 丨 [X]? * <> = X# 丨 <> := skippable_law X <>
+      rw [catch_all, skip_law, eq, bypass_law, bypass_law] at one
+      exact Or.inr one
+    )
+    |Or.inr no_catch_all =>(
+      have shadow : Shadow (X#) (X * <>) := shadowing X # <> (Or.inl no_catch_all)
+      rw [skip_law, eq, shadow_equivalence] at shadow
+      unfold AdjacentShadow at shadow
+      rw [bypass_law] at shadow
+      exact Or.inl shadow
+    )
+  )
+  have can_eq : X = # ∨ X = <> -> X# = # := fun or => match or with
+    |Or.inl eql => by rw [eql, mask_concatenation]
+    |Or.inr eqr => by rw [eqr, skip_concatenation]
+  exact Iff.intro can_or can_eq
+
+/-- 或屏蔽判定律 -/
+theorem or_mask_criterion (X Y : Neume) : X 丨 Y = # ↔ X = # ∧ Y = # := by
+  have can_or : X 丨 Y = # -> X = # ∧ Y = # := fun eq =>(by
+    have x : X = # :=(by
+      have eq1 : X 丨 Y 丨 X = X 丨 Y := by rw [duplicate_shadowing]
+      rw [(or_associativity X Y X).symm, eq] at eq1
+      have shadowX : AdjacentShadow # X := eq1
+      rw [(shadow_equivalence # X).symm] at shadowX
+      exact mask_only_shadow_mask X shadowX
+    )
+    rw [x, bypass_law] at eq
+    exact And.intro x eq
+  )
+  have can_eq : X = # ∧ Y = # -> X 丨 Y = # := fun a => by rw [a.left, a.right, bypass_law]
+  exact Iff.intro can_or can_eq
+
+/-- 连接屏蔽判定律 -/
+theorem concatenation_mask_criterion (X Y : Neume) : X * Y = # ↔ X = # ∨ (X = <> ∧ Y = #) := by
+  have can_to : X * Y = # -> X = # ∨ (X = <> ∧ Y = #) := fun eq => (by
+    have shadow : AdjacentShadow Y # := or_mask Y
+    rw [(shadow_equivalence Y #).symm] at shadow
+    have shadow2 : Shadow (X * Y) (X#) := shadowing X Y # (Or.inr shadow)
+    rw [shadow_equivalence] at shadow2
+    unfold AdjacentShadow at shadow2
+    rw [eq, bypass_law] at shadow2
+    match (unskip_mask_is_mask_or_skip X).mp shadow2 with
+    |Or.inl x => exact Or.inl x
+    |Or.inr x => (
+      rw [x, skip_concatenation] at eq
+      exact Or.inr (And.intro x eq)
+    )
+  )
+  have can_back : X = # ∨ (X = <> ∧ Y = #) -> X * Y = # := fun or => match or with
+  |Or.inl eq1 => by rw [eq1, mask_concatenation]
+  |Or.inr a => by rw [a.left, a.right, skip_concatenation]
+  exact Iff.intro can_to can_back
+
+/-- 或忽略判定律 -/
+theorem or_skip_criterion (X Y : Neume) : X 丨 Y = <> ↔ X = <> ∨ (X = # ∧ Y = <>) := by
+  have can_to : X 丨 Y = <> -> X = <> ∨ (X = # ∧ Y = <>) := fun eq => match Classical.em (CatchAll X) with
+    |Or.inl catch_all =>(by
+      rw [catch_all] at eq
+      exact Or.inl eq
+    )
+    |Or.inr no_catch_all =>(by
+      have shadow: Shadow # X := (by
+        rw [shadow_equivalence]
+        unfold AdjacentShadow
+        have one : <X 丨 Y> * # = X * # 丨 Y * # := neume_distributivity X Y # no_catch_all
+        rw [eq, skip_concatenation] at one
+        have both : X# = # ∧ Y# = # := (or_mask_criterion (X#) (Y#)).mp one.symm
+        have s : Shadow (X#) (X * <>) := shadowing X # <> (Or.inl no_catch_all)
+        rw [shadow_equivalence, skip_law] at s
+        rw [both.left.symm, s]
+      )
+      have x : X = # := mask_only_shadow_mask X shadow
+      rw [x, bypass_law] at eq
+      exact Or.inr (And.intro x eq)
+    )
+  have can_back : X = <> ∨ (X = # ∧ Y = <>) -> X 丨 Y = <> := fun or => match or with
+    |Or.inl eq1 => by rw [eq1, skip_catch_all]
+    |Or.inr a => by rw [a.left, a.right, bypass_law]
+  exact Iff.intro can_to can_back
+
+/-- 连接忽略判定律 -/
+theorem concatenation_skip_criterion (X Y:Neume) : X * Y = <> ↔ X = <> ∧ Y = <> := by
+  have can_to : X * Y = <> -> X = <> ∧ Y = <> := fun eq => (by
+    have eq1 : X * Y * # = <> * # := by rw[eq]
+    rw [skip_concatenation, concatenation_associativity] at eq1
+    have res1 : X = # ∨ (X = <> ∧ Y# = #) := (concatenation_mask_criterion X (Y#)).mp eq1
+    match res1 with
+    |Or.inl x => (
+      rw [x, mask_concatenation] at eq --Impossible!
+      exact absurd eq operator_distinctness
+    )
+    |Or.inr a => (
+      rw [a.left, skip_concatenation] at eq
+      exact And.intro a.left eq
+    )
+  )
+  have can_from : X = <> ∧ Y = <> -> X * Y = <> := fun a => by rw [a.left, a.right, skip_law]
+  exact Iff.intro can_to can_from
+
+end Neume.Operator.Duality

@@ -32,8 +32,17 @@ theorem shadow_equivalence (X Z : Neume) : Shadow X Z ↔ AdjacentShadow X Z := 
   )
   exact Iff.intro can_be_adjacent can_be_shadow
 
+/-- 遮蔽传递律 -/
+theorem shadow_transitivity (X Y Z: Neume) (shadowY : Shadow X Y) (shadowZ : Shadow Y Z) : Shadow X Z := by
+   rw [shadow_equivalence]
+   unfold AdjacentShadow
+   rw [shadow_equivalence] at shadowY
+   have eq : X 丨 Y 丨 Z = X 丨 Z := by rw [(or_associativity X Y Z).symm,shadowY]
+   rw [shadow_equivalence] at shadowZ
+   rw [eq.symm, shadowZ, shadowY]
+
 /-- 邻遮蔽律 -/
-theorem adjacent_absorption (X Z : Neume) : AdjacentShadow X (X * Z) := by
+theorem adjacent_shadow (X Z : Neume) : AdjacentShadow X (X * Z) := by
   have h : X 丨 # 丨 X * Z = X 丨 # := neume_shadowing X Z #
   rw [bypass_law, or_mask] at h
   exact h

@@ -37,3 +37,27 @@ theorem skippable_concatenation (X Y: Neume) : [X]? * Y = X * Y 丨 Y :=
     rw [or_idempotence] at finalShadow
     exact finalShadow
   )
+
+/-- 可跳过失效判定律 -/
+theorem skippable_failure_criterion (X Y: Neume) : [X]? * Y = X * Y ↔ Shadow X Y := (by
+  have can_noskip : [X]? * Y = X * Y -> Shadow X Y := fun eq =>(by
+    rw[shadow_equivalence]
+    unfold AdjacentShadow
+    rw[skippable_concatenation] at eq
+    have eq2 : X 丨 X * Y = X := adjacent_shadow X Y
+    rw [eq2.symm, or_associativity, eq]
+  )
+  have can_eq : Shadow X Y -> [X]? * Y = X * Y := fun shadow => match Classical.em (CatchAll X) with
+  |Or.inl catch_all => by rw[catch_all]
+  |Or.inr no_catch_all => (by
+    have shadowX : Shadow (X * Y) (X * <>) := shadowing X Y <> (Or.inl no_catch_all)
+    rw [skip_law] at shadowX
+    have shadowY : Shadow (X * Y) Y := shadow_transitivity (X * Y) X Y shadowX shadow
+    rw [shadow_equivalence] at shadowY
+    rw [skippable_concatenation, shadowY]
+  )
+  exact Iff.intro can_noskip can_eq
+)
+
+/-- 屏蔽等价律 -/
+theorem mask_equivalence (X : Neume) : [X]?# = X# := by rw[skippable_concatenation, or_mask]

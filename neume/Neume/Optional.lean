@@ -10,7 +10,7 @@ variable {Neume : Type} [Neumatic Neume]
 theorem optional_catch_all (X : Neume) : CatchAll [X] := by
   intro Y
   unfold AdjacentShadow
-  rw [or_associativity, catch_all_law]
+  rw [or_associativity, closing_catch_all]
 
 /-- 可选或律 -/
 theorem optional_or (X Y: Neume): X 丨 [Y] = [X 丨 Y] := by rw[or_associativity X Y $]
@@ -37,4 +37,4 @@ theorem skippable_in_skippable (X : Neume) : [[X]?]? = [X]? := skippable_catch_a
 
 /-- 收尾等价律 -/
 theorem closing_equivalence (X : Neume) : [X]? * $ = [X] * $ := by
-  rw [catch_all_distributivity X <> $ catch_all_law, catch_all_distributivity X $ $ catch_all_law, skip_concatenation, closing_law]
+  rw [catch_all_distributivity X <> $ closing_catch_all, catch_all_distributivity X $ $ closing_catch_all, skip_concatenation, closing_law]
