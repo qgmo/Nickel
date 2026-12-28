@@ -19,8 +19,9 @@ theorem unskip_mask_is_mask_or_skip (X : Neume) : X# = # ↔ X = # ∨ X = <> :=
       exact Or.inr one
     )
     |Or.inr no_catch_all =>(
-      have shadow : Shadow (X#) (X * <>) := shadowing X # <> (Or.inl no_catch_all)
-      rw [skip_law, eq, shadow_equivalence] at shadow
+      have shadow : Unskippable X := no_catch_all_unskippable X no_catch_all
+      unfold Unskippable at shadow
+      rw [eq, shadow_equivalence] at shadow
       unfold AdjacentShadow at shadow
       rw [bypass_law] at shadow
       exact Or.inl shadow
@@ -52,7 +53,7 @@ theorem concatenation_mask_criterion (X Y : Neume) : X * Y = # ↔ X = # ∨ (X 
   have can_to : X * Y = # -> X = # ∨ (X = <> ∧ Y = #) := fun eq => (by
     have shadow : AdjacentShadow Y # := or_mask Y
     rw [(shadow_equivalence Y #).symm] at shadow
-    have shadow2 : Shadow (X * Y) (X#) := shadowing X Y # (Or.inr shadow)
+    have shadow2 : Shadow (X * Y) (X#) := shadowing X Y # shadow
     rw [shadow_equivalence] at shadow2
     unfold AdjacentShadow at shadow2
     rw [eq, bypass_law] at shadow2
@@ -82,8 +83,9 @@ theorem or_skip_criterion (X Y : Neume) : X 丨 Y = <> ↔ X = <> ∨ (X = # ∧
         have one : <X 丨 Y> * # = X * # 丨 Y * # := neume_distributivity X Y # no_catch_all
         rw [eq, skip_concatenation] at one
         have both : X# = # ∧ Y# = # := (or_mask_criterion (X#) (Y#)).mp one.symm
-        have s : Shadow (X#) (X * <>) := shadowing X # <> (Or.inl no_catch_all)
-        rw [shadow_equivalence, skip_law] at s
+        have s : Unskippable X := no_catch_all_unskippable X no_catch_all
+        unfold Unskippable at s
+        rw [shadow_equivalence] at s
         rw [both.left.symm, s]
       )
       have x : X = # := mask_only_shadow_mask X shadow

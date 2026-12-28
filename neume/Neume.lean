@@ -9,5 +9,6 @@ import Neume.PassingNode
 import Neume.Optional
 
 import Neume.operator.Duality
+import Neume.operator.Commutativity
 
 import Neume.Power

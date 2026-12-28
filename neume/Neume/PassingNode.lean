@@ -4,6 +4,9 @@ open Neumatic
 open Neume.Operator.Duality
 variable {Neume : Type} [Neumatic Neume]
 
+-- 经过节点
+
+/-- 经过节点连接律 -/
 theorem passing_concatenation (X Y : Neume) (passing : PassingNode (X * Y)) : PassingNode X ∨ PassingNode Y := by
   have either : X = <> ∨ X = X * Y := passing.right.right.left X Y rfl
   match either with
@@ -16,6 +19,7 @@ theorem passing_concatenation (X Y : Neume) (passing : PassingNode (X * Y)) : Pa
     exact Or.inl passing
   )
 
+/-- 经过节点或律 -/
 theorem passing_or (X Y : Neume) (passing : PassingNode (X 丨 Y)) : PassingNode X ∨ PassingNode Y := by
   have either : X = # ∨ X = X 丨 Y := passing.right.right.right X Y rfl
   match either with
@@ -92,3 +96,43 @@ theorem passing_node_criterion (a : Neume) : PassingNode a ↔
   )
   exact Iff.intro can_to can_back
 
+-- 纯经过节点
+
+/-- 纯经过节点是经过节点 -/
+theorem pure_passing_is_passing (a : Neume) (pure : PurePassingNode a) : PassingNode a :=
+  have cant_be_terminal : ¬ Terminal a := fun if_terminal => (by
+    match pure.right.left a # (if_terminal #).symm with
+    |Or.inl aempty => exact pure.left aempty
+    |Or.inr bempty => exact operator_distinctness bempty
+  )
+  have concat : ∀ X Y : Neume, a = X * Y -> X = <> ∨ X = a := fun X Y eq =>(
+    match pure.right.left X Y eq with
+    |Or.inl xempty => Or.inl xempty
+    |Or.inr yempty => (by
+      rw [yempty, skip_law] at eq
+      exact Or.inr eq.symm
+    )
+  )
+  (passing_node_criterion a).mpr (And.intro pure.left (And.intro cant_be_terminal (And.intro concat pure.right.right)))
+
+/-- 纯经过节点判定律 -/
+theorem pure_passing_node_criterion (a : Neume) :
+PurePassingNode a ↔ PassingNode a ∧ ∀ Y : Neume, Absorb a Y -> Y = <> :=
+  have can_to : PurePassingNode a -> PassingNode a ∧ ∀ Y : Neume, Absorb a Y -> Y = <> := fun pure =>(
+    have is_passing : PassingNode a := pure_passing_is_passing a pure
+    have absorb : ∀ Y : Neume, Absorb a Y -> Y = <> := fun Y absorb => (pure.right.left a Y absorb.symm).resolve_left pure.left
+    And.intro is_passing absorb
+  )
+  have can_back : (PassingNode a ∧ ∀ Y : Neume, Absorb a Y -> Y = <>) -> PurePassingNode a := fun known =>(
+    have requirement : ∀ X Y : Neume, a = X * Y -> X = <> ∨ Y = <> := fun X Y eq =>(
+      match known.left.right.right.left X Y eq with
+      |Or.inl xempty => Or.inl xempty
+      |Or.inr xisa =>(by
+        rw [xisa] at eq
+        exact Or.inr (known.right Y eq.symm)
+      )
+    )
+    have or : ∀ X Y : Neume, a = X 丨 Y -> X = a ∨ Y = a := ((passing_node_criterion a).mp known.left).right.right.right
+    And.intro known.left.left (And.intro requirement or)
+  )
+  Iff.intro can_to can_back

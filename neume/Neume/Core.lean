@@ -56,7 +56,7 @@ public class Neumatic (Neume : Type) extends Mul Neume, OrOp Neume where
   /-- 跳过律 -/
   skippable_law: ∀ X Y : Neume, X * mask 丨 <X 丨 skip> * Y = X * mask 丨 Y
   /-- 遮蔽律 -/
-  shadowing: ∀ X Y Z : Neume, (¬ CatchAll X ∨ Shadow Y Z) -> Shadow (X * Y) (X * Z)
+  shadowing: ∀ X Y Z : Neume, Shadow Y Z -> Shadow (X * Y) (X * Z)
 
 notation "<>" => Neumatic.skip
 notation "#" => Neumatic.mask
@@ -66,6 +66,9 @@ notation "[" X "]" "?" => X 丨 <>
 notation (priority := high) "[" X "]" => X 丨 $ --会和列表冲突
 notation:lead X:max "#" => X * # -- 不可跳过化操作
 
+/-- 不可跳过-/
+def Unskippable {Neume : Type} [Neumatic Neume] (X : Neume) : Prop := Shadow (X#) X
+
 /-- 经过节点 类似质数，前面不可再分（后面可能吞掉可跳过或可选节点）-/
 def PassingNode {Neume : Type} [Neumatic Neume] (a : Neume) : Prop :=
   a ≠ <> ∧
@@ -73,13 +76,8 @@ def PassingNode {Neume : Type} [Neumatic Neume] (a : Neume) : Prop :=
   (∀ X Y : Neume, a = X * Y -> X = <> ∨ X = a) ∧
   (∀ X Y : Neume, a = X 丨 Y -> X = # ∨ X = a)
 
-/-- 令谱遮蔽律 -/
-theorem neume_shadowing {Neume : Type} [Neumatic Neume] (X Z : Neume) : Shadow X (X * Z) := by
-  intro Y
-  match Classical.em (CatchAll X) with
-  | Or.inl catch_all => rw[catch_all, catch_all]
-  | Or.inr no_catch_all => (
-    have h : Shadow (X * <>) (X * Z) := Neumatic.shadowing X <> Z (Or.inl no_catch_all)
-    rw [Neumatic.skip_law] at h
-    exact h Y
-  )
+/-- 纯经过节点 经过节点的子集 -/
+def PurePassingNode {Neume : Type} [Neumatic Neume] (a : Neume) : Prop :=
+  a ≠ <> ∧
+  (∀ X Y : Neume, a = X * Y -> X = <> ∨ Y = <>) ∧
+  (∀ X Y : Neume, a = X 丨 Y -> X = a ∨ Y = a)
