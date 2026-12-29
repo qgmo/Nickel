@@ -21,5 +21,6 @@ import Neume.congruent.Power
 
 import Neume.repeat.SteadySequence
 import Neume.repeat.RepeatNeume
+import Neume.repeat.StillNeume
 
 import Neume.Power

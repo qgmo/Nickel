@@ -33,3 +33,38 @@ RepeatSequence X unskippable ≡ ConstantSequence X * <RepeatSequence X unskippa
   rw [next.symm] at steady
   exact steady
 )
+
+/-- 反复唯一律 -/
+theorem repeat_uniqueness (X : Neume) (unskippable : Unskippable X) (S : SteadySequence Neume) :
+S ≡ ConstantSequence X * <S 丨 ConstantSequence <>> -> S ≡ RepeatSequence X unskippable := fun eq n =>(match n with
+  |0 => Congruent.zero (S.neume 0) #
+  |k + 1 => (by
+    let n : Nat := k + 1
+    let R := RepeatSequence X unskippable
+    let Sk := S.neume k
+    let Rk := R.neume k
+    let Sn := S.neume n
+    let Rn := R.neume n
+    -- S 和 R 的第 n 份 k 阶同余
+    have step : Sn ≡_k Rn :=(
+      have known : Sk ≡_k Rk := repeat_uniqueness X unskippable S eq k
+      have stepS : Sn ≡_k Sk := Congruent.symmetry k Sk Sn (S.steady k)
+      have stepR : Rk ≡_k Rn := R.steady k
+      have stepMiddle : Sn ≡_k Rk := Congruent.transitivity k Sn Sk Rk stepS known
+      Congruent.transitivity k Sn Rk Rn stepMiddle stepR
+    )
+    -- X * [Sn]? ≡_n X * [Rn]?
+    have next : X * [Sn]? ≡_n X * [Rn]? :=(
+      have middle : [Sn]? ≡_k [Rn]? := skippable_congruence k Sn Rn step
+      Congruent.deeper k X [Sn]? [Rn]? unskippable middle
+    )
+    -- 显然 S 和 R 都满足方程
+    have eqS : Sn ≡_n X * [Sn]? := eq n
+    have eqR : X * [Rn]? ≡_n Rn := Congruent.symmetry n Rn (X * [Rn]?) (repeat_equation X unskippable n)
+    have final : Sn ≡_n Rn :=(
+      have eq1 : Sn ≡_n X * [Rn]? := Congruent.transitivity n Sn (X * [Sn]?) (X * [Rn]?) eqS next
+      Congruent.transitivity n Sn (X * [Rn]?) Rn eq1 eqR
+    )
+    exact final
+  )
+)
