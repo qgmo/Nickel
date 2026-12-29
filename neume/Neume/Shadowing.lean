@@ -10,7 +10,8 @@ theorem neume_shadowing (X Z : Neume) : Shadow X (X * Z) := by
   exact we_need
 
 /-- 重复遮蔽律 -/
-theorem duplicate_shadowing (X Y: Neume) : X 丨 Y 丨 X = X 丨 Y := by
+theorem duplicate_shadowing (X: Neume) : Shadow X X := by
+  intro Y
   have h : X 丨 Y 丨 X * <> = X 丨 Y := neume_shadowing X <> Y
   rw [skip_law] at h
   exact h

@@ -64,7 +64,7 @@ notation "$" => Neumatic.closing
 notation "!" => Neumatic.cutoff
 notation "[" X "]" "?" => X 丨 <>
 notation (priority := high) "[" X "]" => X 丨 $ --会和列表冲突
-notation:lead X:max "#" => X * # -- 不可跳过化操作
+notation:lead X:max "#" => X * # -- 去跳过化操作
 
 /-- 不可跳过-/
 def Unskippable {Neume : Type} [Neumatic Neume] (X : Neume) : Prop := Shadow (X#) X

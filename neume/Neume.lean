@@ -11,4 +11,7 @@ import Neume.Optional
 import Neume.operator.Duality
 import Neume.operator.Commutativity
 
+import Neume.congruent.Congruent
+import Neume.congruent.CongruentTerminal
+
 import Neume.Power
