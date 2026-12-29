@@ -1,4 +1,4 @@
-import Neume.Shadowing
+import Neume.shadowing.Shadowing
 open Neumatic
 variable {Neume : Type} [Neumatic Neume]
 

@@ -55,6 +55,8 @@ theorem adjacent_shadow (X Z : Neume) : AdjacentShadow X (X * Z) := by
   rw [bypass_law, or_mask] at h
   exact h
 
+-- 不可跳过与遮蔽
+
 /-- 不兜底就不可跳过 -/
 theorem no_catch_all_unskippable (X: Neume) (no_catch_all : ¬ CatchAll X): Unskippable X := by
   -- X# 遮蔽 X * $
