@@ -20,7 +20,10 @@ import Neume.congruent.Operators
 import Neume.congruent.Power
 
 import Neume.repeat.SteadySequence
-import Neume.repeat.RepeatNeume
 import Neume.repeat.StillNeume
+import Neume.repeat.StillFlatten
+import Neume.repeat.RepeatNeume
+import Neume.repeat.RepeatNode
+import Neume.repeat.EndlessNode
 
 import Neume.Power

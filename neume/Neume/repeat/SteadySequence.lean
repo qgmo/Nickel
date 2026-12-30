@@ -78,3 +78,13 @@ theorem steady_catch_all (S : SteadySequence Neume) (k : Nat) : CatchAll (S.neum
     exact (catch_all_third_criterion (S.neume 1) (S.neume (k + 1)) catch_all_k).mpr sk
   )
   Iff.intro can_to can_from
+
+/-- 渐稳不可跳过律 -/
+theorem steady_unskippable (S : SteadySequence Neume) (k : Nat) : Unskippable (S.neume 1) ↔ Unskippable (S.neume (k + 1)) := by
+  have mod : S.neume 1 ≡_1 S.neume (1 + k) := steady_law S 1 k
+  rw [Nat.add_comm] at mod
+  have can_to : Unskippable (S.neume 1) -> Unskippable (S.neume (k + 1)) := fun unskip_1 =>
+    congruence_unskippable 1 (S.neume 1) (S.neume (k + 1)) Nat.one_pos mod unskip_1
+  have can_back : Unskippable (S.neume (k + 1)) -> Unskippable (S.neume 1) := fun unskip_k =>
+    congruence_unskippable 1 (S.neume (k + 1)) (S.neume 1) Nat.one_pos (Congruent.symmetry 1 (S.neume 1) (S.neume (k + 1)) mod) unskip_k
+  exact Iff.intro can_to can_back

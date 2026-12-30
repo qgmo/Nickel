@@ -20,6 +20,13 @@ def StillNeume (Neume : Type) [Neumatic Neume]: Type :=  Quotient (inferInstance
 /-- 常息谱 -/
 def ConstantStill (X : Neume): StillNeume Neume := Quotient.mk' (ConstantSequence X)
 
+/-- 代表谱列 -/
+noncomputable def RepresentativeSequence (X : StillNeume Neume): SteadySequence Neume := Classical.choose (Quotient.exists_rep X)
+
+/--　代表谱列律 -/
+theorem representative_sequence_law (X : StillNeume Neume) : X = Quotient.mk' (RepresentativeSequence X) :=
+  (Classical.choose_spec (Quotient.exists_rep X)).symm
+
 /-- 息谱连接 -/
 instance : Mul (StillNeume Neume) := {
   mul:= fun A B => Quotient.liftOn₂ A B (fun S T => Quotient.mk' (S * T)) (fun S1 T1 S2 T2 eq1 eq2 =>(
@@ -240,3 +247,172 @@ instance : Neumatic (StillNeume Neume) := {
   skippable_law := still_skippable_law
   shadowing := still_shadowing
 }
+
+/-- 息谱不可跳过判定律 -/
+theorem still_unskippable_criterion (S : SteadySequence Neume) :
+Unskippable (Neume := StillNeume Neume) (Quotient.mk' S) ↔ Unskippable (S.neume 1) := (by
+  let A : StillNeume Neume := Quotient.mk' S
+  show Shadow (A#) A ↔ Unskippable (S.neume 1)
+  rw [shadow_equivalence (A#) A]
+  have can_to : AdjacentShadow (A#) A -> Unskippable (S.neume 1) := fun shadowA => (
+    have mod : S * ConstantSequence (#) 丨 S ≡ S * ConstantSequence (#) := Quotient.exact shadowA
+    let s := S.neume 1
+    have mod1 : s# 丨 s ≡_1 s# := mod 1
+    have shadow : Shadow (s#) (s# 丨 s) := (congruence_shadow 1 (s# 丨 s) (s#) Nat.one_pos mod1).left.right
+    have shadowSelf : Shadow (s# 丨 s) s := (by
+      rw [shadow_equivalence]
+      unfold AdjacentShadow
+      rw [or_associativity, or_idempotence]
+    )
+    shadow_transitivity (s#) (s# 丨 s) s shadow shadowSelf
+  )
+  have can_back : Unskippable (S.neume 1) -> AdjacentShadow (A#) A := fun unskip_1 => (
+    have eq : S * (ConstantSequence (#)) 丨 S ≡ S * (ConstantSequence (#)) := fun n : Nat => match n with
+      |0=> Congruent.zero (S.neume 0 * # 丨 S.neume 0) (S.neume 0 * #)
+      |k + 1=>(by
+        let Sn := S.neume (k + 1)
+        have unskip_k : Unskippable Sn := (steady_unskippable S k).mp unskip_1
+        show Sn# 丨 Sn ≡_(k + 1) Sn#
+        unfold Unskippable at unskip_k
+        rw [shadow_equivalence] at unskip_k
+        rw [unskip_k]
+        exact Congruent.reflexivity (k + 1) (Sn#)
+      )
+    Quotient.sound eq
+  )
+  exact Iff.intro can_to can_back
+)
+
+/-- 常息谱不可跳过判定律 -/
+theorem constant_still_unskippable_criterion (X : Neume) : Unskippable (ConstantStill X) ↔ Unskippable X :=
+  still_unskippable_criterion (ConstantSequence X)
+
+/-- 息谱同余律 -/
+theorem still_congruence (n : Nat) (A B : StillNeume Neume) (mod : A ≡_n B) (S T : SteadySequence Neume)
+(eqS : A = Quotient.mk' S) (eqT : B = Quotient.mk' T) : S.neume n ≡_n T.neume n :=
+  match mod with
+  |Congruent.zero A B => Congruent.zero (S.neume 0) (T.neume 0)
+  |Congruent.reflexivity n A => (
+    have eq : Quotient.mk' S = Quotient.mk' T := (by
+      rw [eqS] at eqT
+      exact eqT
+    )
+    have same : S ≡ T := Quotient.exact eq
+    same n
+  )
+  |Congruent.symmetry n B A modBA => Congruent.symmetry n (T.neume n) (S.neume n) (still_congruence n B A modBA T S eqT eqS)
+  |Congruent.transitivity n A M B knownAM knownMB =>(
+    have exist : ∃ U : SteadySequence Neume, Quotient.mk' U = M := Quotient.exists_rep M
+    match exist with
+    |Exists.intro U eqU => (
+      have mod1 : S.neume n ≡_n U.neume n := still_congruence n A M knownAM S U eqS eqU.symm
+      have mod2 : U.neume n ≡_n T.neume n := still_congruence n M B knownMB U T eqU.symm eqT
+      Congruent.transitivity n (S.neume n) (U.neume n) (T.neume n) mod1 mod2
+    )
+  )
+  |Congruent.or n A1 B1 A2 B2 known1 known2 =>(
+    have ⟨S1, eqS1⟩ := Quotient.exists_rep A1
+    have ⟨T1, eqT1⟩ := Quotient.exists_rep B1
+    have ⟨S2, eqS2⟩ := Quotient.exists_rep A2
+    have ⟨T2, eqT2⟩ := Quotient.exists_rep B2
+    have left : S1 丨 S2 ≡ S:= (by
+      rw [eqS1.symm, eqS2.symm] at eqS
+      exact Quotient.exact eqS
+    )
+    have right : T1 丨 T2 ≡ T := (by
+      rw [eqT1.symm, eqT2.symm] at eqT
+      exact Quotient.exact eqT
+    )
+    have modS : S1.neume n 丨 S2.neume n ≡_n S.neume n := left n
+    have modT : T1.neume n 丨 T2.neume n ≡_n T.neume n := right n
+    have middle : S1.neume n 丨 S2.neume n ≡_n T1.neume n 丨 T2.neume n :=
+      Congruent.or n (S1.neume n) (T1.neume n) (S2.neume n) (T2.neume n)
+      (still_congruence n A1 B1 known1 S1 T1 eqS1.symm eqT1.symm) (still_congruence n A2 B2 known2 S2 T2 eqS2.symm eqT2.symm)
+    have trans : S.neume n ≡_n T1.neume n 丨 T2.neume n :=
+      Congruent.transitivity n (S.neume n) (S1.neume n 丨 S2.neume n) (T1.neume n 丨 T2.neume n)
+      (Congruent.symmetry n (S1.neume n 丨 S2.neume n) (S.neume n) modS) middle
+    Congruent.transitivity n (S.neume n) (T1.neume n 丨 T2.neume n) (T.neume n) trans modT
+  )
+  |Congruent.concatenation n A1 B1 A2 B2 known1 known2 =>(
+    have ⟨S1, eqS1⟩ := Quotient.exists_rep A1
+    have ⟨T1, eqT1⟩ := Quotient.exists_rep B1
+    have ⟨S2, eqS2⟩ := Quotient.exists_rep A2
+    have ⟨T2, eqT2⟩ := Quotient.exists_rep B2
+    have left : S1 * S2 ≡ S:= (by
+      rw [eqS1.symm, eqS2.symm] at eqS
+      exact Quotient.exact eqS
+    )
+    have right : T1 * T2 ≡ T := (by
+      rw [eqT1.symm, eqT2.symm] at eqT
+      exact Quotient.exact eqT
+    )
+    have modS : S1.neume n * S2.neume n ≡_n S.neume n := left n
+    have modT : T1.neume n * T2.neume n ≡_n T.neume n := right n
+    have middle : S1.neume n * S2.neume n ≡_n T1.neume n * T2.neume n :=
+      Congruent.concatenation n (S1.neume n) (T1.neume n) (S2.neume n) (T2.neume n)
+      (still_congruence n A1 B1 known1 S1 T1 eqS1.symm eqT1.symm) (still_congruence n A2 B2 known2 S2 T2 eqS2.symm eqT2.symm)
+    have trans : S.neume n ≡_n T1.neume n * T2.neume n :=
+      Congruent.transitivity n (S.neume n) (S1.neume n * S2.neume n) (T1.neume n * T2.neume n)
+      (Congruent.symmetry n (S1.neume n * S2.neume n) (S.neume n) modS) middle
+    Congruent.transitivity n (S.neume n) (T1.neume n * T2.neume n) (T.neume n) trans modT
+  )
+  |Congruent.deeper k X Ar Br unskipX knownABr =>(by
+    have ⟨Sr, eqSr⟩ := Quotient.exists_rep Ar
+    have ⟨Tr, eqTr⟩ := Quotient.exists_rep Br
+    have ⟨U, eqU⟩ := Quotient.exists_rep X
+    have known : Sr.neume k ≡_k Tr.neume k := still_congruence k Ar Br knownABr Sr Tr eqSr.symm eqTr.symm
+    have left : U * Sr ≡ S := (by
+      rw [eqSr.symm, eqU.symm] at eqS
+      exact Quotient.exact eqS
+    )
+    have right : U * Tr ≡ T := (by
+      rw [eqTr.symm ,eqU.symm] at eqT
+      exact Quotient.exact eqT
+    )
+    have step : Sr.neume (k + 1) ≡_k Tr.neume (k + 1) := (
+      have l : Sr.neume (k + 1) ≡_k Tr.neume k := Congruent.transitivity k (Sr.neume (k + 1)) (Sr.neume k) (Tr.neume k)
+        (Congruent.symmetry k (Sr.neume k) (Sr.neume (k + 1)) (Sr.steady k)) known
+      Congruent.transitivity k (Sr.neume (k + 1)) (Tr.neume k) (Tr.neume (k + 1)) l (Tr.steady k)
+    )
+    have modS : U.neume (k + 1) * Sr.neume (k + 1) ≡_(k + 1) S.neume (k + 1) := left (k + 1)
+    have modT : U.neume (k + 1) * Tr.neume (k + 1) ≡_(k + 1) T.neume (k + 1) := right (k + 1)
+    rw [eqU.symm] at unskipX
+    have unskip : Unskippable (U.neume (k + 1)) := (steady_unskippable U k).mp ((still_unskippable_criterion U).mp unskipX)
+    have deeper : U.neume (k + 1) * Sr.neume (k + 1) ≡_(k + 1) U.neume (k + 1) * Tr.neume (k + 1) :=
+      Congruent.deeper k (U.neume (k + 1)) (Sr.neume (k + 1)) (Tr.neume (k + 1)) unskip step
+    have trans : S.neume (k + 1) ≡_(k + 1) U.neume (k + 1) * Tr.neume (k + 1) :=
+      Congruent.transitivity (k + 1) (S.neume (k + 1)) (U.neume (k + 1) * Sr.neume (k + 1)) (U.neume (k + 1) * Tr.neume (k + 1))
+      (Congruent.symmetry (k + 1) (U.neume (k + 1) * Sr.neume (k + 1)) (S.neume (k + 1)) modS) deeper
+    exact Congruent.transitivity (k + 1) (S.neume (k + 1)) (U.neume (k + 1) * Tr.neume (k + 1)) (T.neume (k + 1)) trans modT
+  )
+  |Congruent.terminal n Ar X knownAX => (
+    have ⟨Sr, eqSr⟩ := Quotient.exists_rep Ar
+    have ⟨U, eqU⟩ := Quotient.exists_rep X
+    have left : Sr * ConstantSequence ($) ≡ S := (by
+      rw [eqSr.symm] at eqS
+      exact Quotient.exact eqS
+    )
+    have rignt : Sr ≡ T := (by
+      rw [eqSr.symm] at eqT
+      exact Quotient.exact eqT
+    )
+    have modS : Sr.neume n * $ ≡_n S.neume n := left n
+    have modT : Sr.neume n ≡_n T.neume n := rignt n
+
+    let L : SteadySequence Neume := (<Sr 丨 U> * ConstantSequence (#))
+    have eqL : <Ar 丨 X># = Quotient.mk' L := (by
+      rw [eqSr.symm, eqU.symm]
+      exact rfl
+    )
+    let R : SteadySequence Neume := (<Sr 丨 U> * ConstantSequence $)
+    have eqR : <Ar 丨 X> * $ = Quotient.mk' R := (by
+      rw [eqSr.symm, eqU.symm]
+      exact rfl
+    )
+    have known : <Sr.neume n 丨 U.neume n ># ≡_n <Sr.neume n 丨 U.neume n> * $ :=
+      still_congruence n (<Ar 丨 X>#) (<Ar 丨 X> * $) knownAX L R eqL eqR
+    have got : Sr.neume n * $ ≡_n Sr.neume n := Congruent.terminal n (Sr.neume n) (U.neume n) known
+    have trans : S.neume n ≡_n Sr.neume n := Congruent.transitivity n (S.neume n) (Sr.neume n * $) (Sr.neume n)
+      (Congruent.symmetry n (Sr.neume n * $) (S.neume n) modS) got
+    Congruent.transitivity n (S.neume n) (Sr.neume n) (T.neume n) trans modT
+  )

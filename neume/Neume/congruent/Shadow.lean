@@ -95,3 +95,11 @@ theorem congruence_shadow (n : Nat) (X Y : Neume) (require : n > 0) (mod : X ≡
     )
     And.intro left right
   )
+
+/-- 同余不可跳过律 -/
+theorem congruence_unskippable (n : Nat) (X : Neume) (Y : Neume) (require : n > 0) (mod : X ≡_n Y) (unskippable : Unskippable X) :
+Unskippable Y := (
+  have shadow : MutualShadow X Y ∧ MutualShadow (X#) (Y#) := congruence_shadow n X Y require mod
+  have YtoX : Shadow (Y#) X := shadow_transitivity (Y#) (X#) X shadow.right.right unskippable
+  shadow_transitivity (Y#) X Y YtoX shadow.left.left
+)
