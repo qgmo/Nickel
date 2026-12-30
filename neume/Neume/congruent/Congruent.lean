@@ -2,7 +2,7 @@ import Neume.shadowing.Shadowing
 open Neumatic
 variable {Neume : Type} [Neumatic Neume]
 
-/-- 谱同余，简称同余，X ≡_n Y 称 X 关于 Y n 阶同余（或 Y 关于 X n 阶同余） -/
+/-- 谱同余，简称同余，X ≡_n Y 称 X 与 Y n 阶同余 -/
 inductive Congruent : Nat -> Neume -> Neume -> Prop
   /-- 零阶同余，一定存在，最基本定义 -/
   |zero (X Y : Neume) : Congruent 0 X Y

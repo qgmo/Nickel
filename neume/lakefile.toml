@@ -3,5 +3,4 @@ defaultTargets = ["Neume"]
 
 [[lean_lib]]
 name = "Neume"
-[leanOptions]
-autoImplicit = false
+leanOptions = { autoImplicit = false }
