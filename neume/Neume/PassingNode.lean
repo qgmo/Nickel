@@ -1,3 +1,29 @@
+/-
+ Copyright 2026 QGMoe
+
+ This program and the accompanying materials are made available under the
+ terms of the Eclipse Public License 2.0 which is available at
+ https://www.eclipse.org/legal/epl-2.0/
+
+ This Source Code may also be made available under the following
+ Secondary Licenses when the conditions for such availability set forth
+ in the Eclipse Public License, v. 2.0 are satisfied: GNU General Public
+ License, version 2 or any later version.
+
+ SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later
+
+ 版权所有 2026 QGMoe
+
+ 本程序及随附材料根据Eclipse公共许可证第2.0版的条款提供，该许可证见
+ https://www.eclipse.org/legal/epl-2.0/
+
+ 当满足Eclipse公共许可证2.0版规定的次级许可证可用条件时，源代码也可以根据以下
+ 次级许可证提供：GNU通用公共许可证第2版或其任何后续版本。
+
+ 次级许可证声明的中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
+-/
+
+
 import Neume.Skippable
 import Neume.operator.Duality
 open Neumatic
@@ -97,6 +123,32 @@ theorem passing_node_criterion (a : Neume) : PassingNode a ↔
   exact Iff.intro can_to can_back
 
 -- 纯经过节点
+
+/-- 纯经过节点连接律 -/
+theorem pure_passing_concatenation (X Y : Neume) (passing : PurePassingNode (X * Y)) : PurePassingNode X ∨ PurePassingNode Y := by
+  have either : X = <> ∨ Y = <> := passing.right.left X Y rfl
+  match either with
+    |Or.inl emptyx =>(
+      rw [emptyx, skip_concatenation] at passing
+      exact Or.inr passing
+    )
+    |Or.inr emptyy =>(
+      rw [emptyy, skip_law] at passing
+      exact Or.inl passing
+    )
+
+/-- 纯经过节点或律 -/
+theorem pure_passing_or (X Y : Neume) (passing : PurePassingNode (X 丨 Y)) : PurePassingNode X ∨ PurePassingNode Y := by
+  have either : X = (X 丨 Y) ∨ Y = (X 丨 Y) := passing.right.right X Y rfl
+  match either with
+  |Or.inl eqX =>(
+    rw [eqX.symm] at passing
+    exact Or.inl passing
+  )
+  |Or.inr eqY =>(
+    rw [eqY.symm] at passing
+    exact Or.inr passing
+  )
 
 /-- 纯经过节点是经过节点 -/
 theorem pure_passing_is_passing (a : Neume) (pure : PurePassingNode a) : PassingNode a :=
