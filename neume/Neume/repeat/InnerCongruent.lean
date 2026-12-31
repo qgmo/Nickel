@@ -94,3 +94,48 @@ theorem inner_congruent_or (n : Nat) (X1 Y1 X2 Y2 : StillNeume Neume) (mod1 : X1
   rw [inner_congruent_criterion n (X1 丨 X2) (Y1 丨 Y2) (Rx1 丨 Rx2) (Ry1 丨 Ry2) eqX eqY]
   exact known
 )
+
+
+/-- 内同余加深律 -/
+theorem inner_congruent_deeper (n : Nat) (X A B: StillNeume Neume) (unskip : Unskippable X) (mod : A ⊜_n B)
+: X * A ⊜_(n + 1) X * B := (by
+  let Rx := RepresentativeSequence X
+  let Ra := RepresentativeSequence A
+  let Rb := RepresentativeSequence B
+  have eqA : X * A = Quotient.mk' (Rx * Ra) := (by
+    rw [representative_sequence_law X, representative_sequence_law A]
+    exact rfl
+  )
+  have eqB : X * B = Quotient.mk' (Rx * Rb) := (by
+    rw [representative_sequence_law X, representative_sequence_law B]
+    exact rfl
+  )
+  have unskippable : Unskippable (Rx.neume (n + 1)) := (by
+    rw [representative_sequence_law X] at unskip
+    have known : Unskippable (Rx.neume 1) := (still_unskippable_criterion Rx).mp unskip
+    exact (steady_unskippable Rx n).mp known
+  )
+
+  have step : Ra.neume (n + 1) ≡_n Rb.neume (n + 1) := (
+    have middle : Ra.neume (n + 1) ≡_n Rb.neume n := Congruent.transitivity n (Ra.neume (n + 1)) (Ra.neume n) (Rb.neume n)
+      (Congruent.symmetry n (Ra.neume n) (Ra.neume (n + 1)) (Ra.steady n)) mod
+    Congruent.transitivity n (Ra.neume (n + 1)) (Rb.neume n) (Rb.neume (n + 1)) middle (Rb.steady n)
+  )
+  have known : (Rx * Ra).neume (n+1) ≡_(n + 1) (Rx * Rb).neume (n + 1) :=
+    Congruent.deeper n (Rx.neume (n + 1)) (Ra.neume (n + 1)) (Rb.neume (n + 1)) unskippable step
+  rw [inner_congruent_criterion (n + 1) (X * A) (X * B) (Rx * Ra) (Rx * Rb) eqA eqB]
+  exact known
+)
+
+/-- 内同余降阶律 -/
+theorem inner_congruent_order_reduction (m n : Nat) (A B: StillNeume Neume) (less : m ≤ n) (mod : A ⊜_n B) : A ⊜_m B := (by
+  let Ra := RepresentativeSequence A
+  let Rb := RepresentativeSequence B
+  have ⟨k, eq⟩ := Nat.exists_eq_add_of_le less
+  have low : Ra.neume n ≡_m Rb.neume n := congruence_order_reduction m n (Ra.neume n) (Rb.neume n) less mod
+  rw [eq] at low
+  have middle : Ra.neume m ≡_m Rb.neume (m + k) := Congruent.transitivity m (Ra.neume m) (Ra.neume (m + k)) (Rb.neume (m + k))
+    (steady_law Ra m k) low
+  exact Congruent.transitivity m (Ra.neume m) (Rb.neume (m + k)) (Rb.neume m) middle
+    (Congruent.symmetry m (Rb.neume m) (Rb.neume (m + k)) (steady_law Rb m k))
+)
