@@ -29,7 +29,7 @@ variable {Neume : Type} [Neumatic Neume]
 
 namespace Neume.Operator.Duality
 
-theorem mask_only_shadow_mask (X : Neume) : Shadow # X -> X = # := fun shadow : Shadow # X => by
+theorem mask_only_shadow_mask (X : Neume) : # ≽ X -> X = # := fun shadow : # ≽ X => by
   rw [shadow_equivalence] at shadow
   unfold AdjacentShadow at shadow
   rw [bypass_law] at shadow
@@ -78,7 +78,7 @@ theorem concatenation_mask_criterion (X Y : Neume) : X * Y = # ↔ X = # ∨ (X 
   have can_to : X * Y = # -> X = # ∨ (X = <> ∧ Y = #) := fun eq => (by
     have shadow : AdjacentShadow Y # := or_mask Y
     rw [(shadow_equivalence Y #).symm] at shadow
-    have shadow2 : Shadow (X * Y) (X#) := shadowing X Y # shadow
+    have shadow2 : X * Y ≽ X# := shadowing X Y # shadow
     rw [shadow_equivalence] at shadow2
     unfold AdjacentShadow at shadow2
     rw [eq, bypass_law] at shadow2
@@ -102,7 +102,7 @@ theorem or_skip_criterion (X Y : Neume) : X 丨 Y = <> ↔ X = <> ∨ (X = # ∧
       exact Or.inl eq
     )
     |Or.inr no_catch_all =>(by
-      have shadow: Shadow # X := (by
+      have shadow: # ≽ X := (by
         rw [shadow_equivalence]
         unfold AdjacentShadow
         have one : <X 丨 Y> * # = X * # 丨 Y * # := neume_distributivity X Y # no_catch_all

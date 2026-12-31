@@ -60,7 +60,7 @@ theorem skip_catch_all : CatchAll (<> : Neume) :=
 
 /-- 屏蔽算子在后面也被忽略　-/
 theorem or_mask (X :Neume) : AdjacentShadow X # := by
-  have shadow : Shadow <> (<> : Neume) := fun Y => by rw[skip_catch_all, skip_catch_all]
+  have shadow : <> ≽ (<> : Neume) := fun Y => by rw[skip_catch_all, skip_catch_all]
   have ignored : # * <> 丨 X 丨 # * <> = # * <> 丨 X := shadowing # <> <> shadow X
   rw [skip_law, bypass_law, bypass_law] at ignored
   exact ignored
@@ -73,8 +73,8 @@ theorem closing_catch_all : CatchAll ($ : Neume) := (
     intro X
     unfold AdjacentShadow
     have same : $ 丨 $ = ($ : Neume) :=(by --需要幂等律，这里证一下，不然在 Shadowing 里
-      have shadow : Shadow <> (<> : Neume) := fun Y => by rw[skip_catch_all, skip_catch_all]
-      have h1 : Shadow ($ * <>) ($ * <>) := shadowing ($) <> <> shadow
+      have shadow : <> ≽ (<> : Neume) := fun Y => by rw[skip_catch_all, skip_catch_all]
+      have h1 : $ * <> ≽ $ * <> := shadowing ($) <> <> shadow
       rw [skip_law] at h1
       unfold Shadow at h1
       have h2 : $ 丨 # 丨 $ = $ 丨 #:= h1 #

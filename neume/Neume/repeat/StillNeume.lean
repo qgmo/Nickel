@@ -76,7 +76,7 @@ CatchAll (Neume := StillNeume Neume) (Quotient.mk' S) ↔ CatchAll (S.neume 1) :
   have can_to : CatchAll (Neume := StillNeume Neume) (Quotient.mk' S) -> CatchAll (S.neume 1) := fun catch_all Y =>(by
     have mod : S 丨 ConstantSequence Y ≡ S := Quotient.exact (catch_all (ConstantStill Y))
     have mod1 : S.neume 1 丨 Y ≡_1 S.neume 1 := mod 1
-    have shadow : Shadow (S.neume 1) (S.neume 1 丨 Y) := (congruence_shadow 1 (S.neume 1 丨 Y) (S.neume 1) Nat.one_pos mod1).left.right
+    have shadow : S.neume 1 ≽ S.neume 1 丨 Y := (congruence_shadow 1 (S.neume 1 丨 Y) (S.neume 1) Nat.one_pos mod1).left.right
     rw [shadow_equivalence] at shadow
     unfold AdjacentShadow at shadow
     rw [(or_associativity (S.neume 1) (S.neume 1) Y).symm, or_idempotence] at shadow
@@ -218,7 +218,7 @@ X * (ConstantStill (# : Neume)) 丨 <X 丨 (ConstantStill <>)> * Y = X * (Consta
   ))
 
 /-- 息谱遮蔽律 -/
-theorem still_shadowing (X Y Z : StillNeume Neume) : Shadow Y Z -> Shadow (X * Y) (X * Z) :=
+theorem still_shadowing (X Y Z : StillNeume Neume) : Y ≽ Z -> X * Y ≽ X * Z :=
   Quotient.inductionOn₃ X Y Z (fun S T U shadowYZ A=> Quotient.inductionOn A (fun W =>(
     have mod : S * T 丨 W 丨 S * U ≡ S * T 丨 W := fun n : Nat =>(by
       let s := S.neume n
@@ -238,7 +238,7 @@ theorem still_shadowing (X Y Z : StillNeume Neume) : Shadow Y Z -> Shadow (X * Y
         Congruent.symmetry n (s * <t 丨 u> 丨 r) (s * t 丨 r) eq2
       )
       have middle: s * <t 丨 u> 丨 w 丨 s * u = s * <t 丨 u> 丨 w := (
-        have cover : Shadow (t 丨 u) u := (by
+        have cover : t 丨 u ≽ u := (by
           rw [shadow_equivalence]
           unfold AdjacentShadow
           rw [or_associativity, or_idempotence]
@@ -277,14 +277,14 @@ instance : Neumatic (StillNeume Neume) := {
 theorem still_unskippable_criterion (S : SteadySequence Neume) :
 Unskippable (Neume := StillNeume Neume) (Quotient.mk' S) ↔ Unskippable (S.neume 1) := (by
   let A : StillNeume Neume := Quotient.mk' S
-  show Shadow (A#) A ↔ Unskippable (S.neume 1)
+  show A# ≽ A ↔ Unskippable (S.neume 1)
   rw [shadow_equivalence (A#) A]
   have can_to : AdjacentShadow (A#) A -> Unskippable (S.neume 1) := fun shadowA => (
     have mod : S * ConstantSequence (#) 丨 S ≡ S * ConstantSequence (#) := Quotient.exact shadowA
     let s := S.neume 1
     have mod1 : s# 丨 s ≡_1 s# := mod 1
-    have shadow : Shadow (s#) (s# 丨 s) := (congruence_shadow 1 (s# 丨 s) (s#) Nat.one_pos mod1).left.right
-    have shadowSelf : Shadow (s# 丨 s) s := (by
+    have shadow : s# ≽ s# 丨 s := (congruence_shadow 1 (s# 丨 s) (s#) Nat.one_pos mod1).left.right
+    have shadowSelf : s# 丨 s ≽ s := (by
       rw [shadow_equivalence]
       unfold AdjacentShadow
       rw [or_associativity, or_idempotence]

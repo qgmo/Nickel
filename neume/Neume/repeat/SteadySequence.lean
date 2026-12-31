@@ -82,7 +82,7 @@ theorem steady_law (S : SteadySequence Neume) (n k : Nat) : S.neume n ≡_n S.ne
   )
 
 /-- 渐稳遮蔽律 -/
-theorem steady_shadow (S : SteadySequence Neume) (k : Nat) : MutualShadow (S.neume 1) (S.neume (k + 1)) :=(by
+theorem steady_shadow (S : SteadySequence Neume) (k : Nat) : S.neume 1 ∼ S.neume (k + 1) :=(by
   have mod : S.neume 1 ≡_1 S.neume (1 + k) := steady_law S 1 k
   rw [Nat.add_comm] at mod
   have big : 1 > 0 := Nat.one_pos
@@ -91,14 +91,14 @@ theorem steady_shadow (S : SteadySequence Neume) (k : Nat) : MutualShadow (S.neu
 
 /-- 渐稳兜底律 -/
 theorem steady_catch_all (S : SteadySequence Neume) (k : Nat) : CatchAll (S.neume 1) ↔ CatchAll (S.neume (k + 1)) :=
-  have shadow : MutualShadow (S.neume 1) (S.neume (k + 1)) := steady_shadow S k
+  have shadow : S.neume 1 ∼ S.neume (k + 1) := steady_shadow S k
   have can_to : CatchAll (S.neume 1) -> CatchAll (S.neume (k + 1)) := fun catch_all_1 =>(by
-    have s1 : Shadow (S.neume (k + 1)) (S.neume 1) := shadow.right
+    have s1 : S.neume (k + 1) ≽ S.neume 1 := shadow.right
     rw [shadow_equivalence] at s1
     exact (catch_all_third_criterion (S.neume (k + 1)) (S.neume 1) catch_all_1).mpr s1
   )
   have can_from : CatchAll (S.neume (k + 1)) -> CatchAll (S.neume 1) := fun catch_all_k =>(by
-    have sk : Shadow (S.neume 1) (S.neume (k+1)) := shadow.left
+    have sk : S.neume 1 ≽ S.neume (k+1) := shadow.left
     rw [shadow_equivalence] at sk
     exact (catch_all_third_criterion (S.neume 1) (S.neume (k + 1)) catch_all_k).mpr sk
   )

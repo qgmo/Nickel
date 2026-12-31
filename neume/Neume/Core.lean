@@ -39,6 +39,8 @@ def Terminal {Neume : Type} [Mul Neume] (X: Neume) : Prop := ∀ Y : Neume, X * 
 /-- 遮蔽 -/
 def Shadow {Neume : Type} [OrOp Neume] (X Z: Neume) : Prop := ∀ Y : Neume, X 丨 Y 丨 Z = X 丨 Y
 
+notation:50 X:51 " ≽ " Y:51 => Shadow X Y -- X 遮蔽 Y
+
 /-- 邻遮蔽 -/
 def AdjacentShadow {Neume : Type} [OrOp Neume] (X Y: Neume) : Prop := X 丨 Y = X
 
@@ -81,7 +83,7 @@ public class Neumatic (Neume : Type) extends Mul Neume, OrOp Neume where
   /-- 跳过律 -/
   skippable_law: ∀ X Y : Neume, X * mask 丨 <X 丨 skip> * Y = X * mask 丨 Y
   /-- 遮蔽律 -/
-  shadowing: ∀ X Y Z : Neume, Shadow Y Z -> Shadow (X * Y) (X * Z)
+  shadowing: ∀ X Y Z : Neume, Y ≽ Z ->X * Y ≽ X * Z
 
 notation "<>" => Neumatic.skip
 notation "#" => Neumatic.mask
@@ -92,7 +94,7 @@ notation (priority := high) "[" X "]" => X 丨 $ --会和列表冲突
 notation:lead X:max "#" => X * # -- 去跳过化操作
 
 /-- 不可跳过-/
-def Unskippable {Neume : Type} [Neumatic Neume] (X : Neume) : Prop := Shadow (X#) X
+def Unskippable {Neume : Type} [Neumatic Neume] (X : Neume) : Prop := (X#) ≽ X
 
 /-- 经过节点 类似质数，前面不可再分（后面可能吞掉可跳过或可选节点）-/
 def PassingNode {Neume : Type} [Neumatic Neume] (a : Neume) : Prop :=

@@ -48,7 +48,7 @@ theorem skippable_concatenation (X Y: Neume) : [X]? * Y = X * Y 丨 Y :=
   | Or.inr no_catch_all => by rw [neume_distributivity X <> Y no_catch_all, skip_concatenation]
   | Or.inl catch_all => (by
     rw [catch_all]
-    have yShadow : Shadow Y # := (by
+    have yShadow : Y ≽ # := (by
       rw [shadow_equivalence]
       exact or_mask Y
     )
@@ -64,20 +64,20 @@ theorem skippable_concatenation (X Y: Neume) : [X]? * Y = X * Y 丨 Y :=
   )
 
 /-- 可跳过失效判定律 -/
-theorem skippable_failure_criterion (X Y: Neume) : [X]? * Y = X * Y ↔ Shadow X Y := (by
-  have can_noskip : [X]? * Y = X * Y -> Shadow X Y := fun eq =>(by
+theorem skippable_failure_criterion (X Y: Neume) : [X]? * Y = X * Y ↔ X ≽ Y := (by
+  have can_noskip : [X]? * Y = X * Y -> X ≽ Y := fun eq =>(by
     rw[shadow_equivalence]
     unfold AdjacentShadow
     rw[skippable_concatenation] at eq
     have eq2 : X 丨 X * Y = X := adjacent_shadow X Y
     rw [eq2.symm, or_associativity, eq]
   )
-  have can_eq : Shadow X Y -> [X]? * Y = X * Y := fun shadow => match Classical.em (CatchAll X) with
+  have can_eq : X ≽ Y -> [X]? * Y = X * Y := fun shadow => match Classical.em (CatchAll X) with
   |Or.inl catch_all => by rw[catch_all]
   |Or.inr no_catch_all => (by
-    have shadowX : Shadow (X * Y) (X * <>) := no_catch_all_shadowing X Y <> no_catch_all
+    have shadowX : X * Y ≽ X * <> := no_catch_all_shadowing X Y <> no_catch_all
     rw [skip_law] at shadowX
-    have shadowY : Shadow (X * Y) Y := shadow_transitivity (X * Y) X Y shadowX shadow
+    have shadowY : X * Y ≽ Y := shadow_transitivity (X * Y) X Y shadowX shadow
     rw [shadow_equivalence] at shadowY
     rw [skippable_concatenation, shadowY]
   )

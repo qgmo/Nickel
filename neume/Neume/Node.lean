@@ -46,14 +46,14 @@ theorem catch_all_distributivity (X Y Z : Neume) (z_catch_all : CatchAll Z) : <X
 theorem distributivity_criterion (X: Neume): (∀ Y Z : Neume, <X 丨 Y> * Z = X * Z 丨 Y * Z) ↔ Unskippable X := by
   match Classical.em (CatchAll X) with
   |Or.inl catch_all =>
-    have can_shadow : (∀ Y Z : Neume, <X 丨 Y> * Z = X * Z 丨 Y * Z) -> Shadow (X#) X := fun known => (by
+    have can_shadow : (∀ Y Z : Neume, <X 丨 Y> * Z = X * Z 丨 Y * Z) -> X# ≽ X := fun known => (by
       rw [shadow_equivalence]
       unfold AdjacentShadow
       have eq1 : <X 丨 $> * # = X * # 丨 $ # := known $ #
       rw [closing_law, catch_all] at eq1
       rw [eq1, or_associativity, closing_catch_all]
     )
-    have can_eq : Shadow (X#) X -> (∀ Y Z : Neume, <X 丨 Y> * Z = X * Z 丨 Y * Z) := fun shadowX =>(by
+    have can_eq : X# ≽ X -> (∀ Y Z : Neume, <X 丨 Y> * Z = X * Z 丨 Y * Z) := fun shadowX =>(by
       intro Y Z
       have catch_all_x : CatchAll (X#) := (by
         rw [catch_all_third_criterion (X#) (X) catch_all, (shadow_equivalence (X#) X).symm]
@@ -69,12 +69,12 @@ theorem distributivity_criterion (X: Neume): (∀ Y Z : Neume, <X 丨 Y> * Z = X
     )
     exact Iff.intro can_shadow can_eq
   |Or.inr no_catch_all =>
-    have can_shadow : (∀ Y Z : Neume, <X 丨 Y> * Z = X * Z 丨 Y * Z) -> Shadow (X#) X := fun _ => (by
+    have can_shadow : (∀ Y Z : Neume, <X 丨 Y> * Z = X * Z 丨 Y * Z) -> X# ≽ X := fun _ => (by
       have s : Shadow (X#) (X * <>) := no_catch_all_shadowing X # <> no_catch_all
       rw [skip_law] at s
       exact s
     )
-    have can_eq : Shadow (X#) X -> (∀ Y Z : Neume, <X 丨 Y> * Z = X * Z 丨 Y * Z) := fun _ => fun Y Z => neume_distributivity X Y Z no_catch_all
+    have can_eq : X# ≽ X -> (∀ Y Z : Neume, <X 丨 Y> * Z = X * Z 丨 Y * Z) := fun _ => fun Y Z => neume_distributivity X Y Z no_catch_all
     exact Iff.intro can_shadow can_eq
 
 -- 截止节点

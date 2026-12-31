@@ -100,7 +100,7 @@ theorem repeat_node_unskippable (X : StillNeume Neume) (unskippable : Unskippabl
     rw [shadow_equivalence]
     exact eq
   )
-  have shadow : Shadow (X * <[R]? * #>) (X * [R]?) := unskippable_shadowing X ([R]?#) [R]? unskippable_x
+  have shadow : X * <[R]? * #> ≽ X * [R]? := unskippable_shadowing X ([R]?#) [R]? unskippable_x
   rw [(concatenation_associativity X [R]? #).symm] at shadow
   rw [repeat_node_equation X unskippable]
   exact shadow

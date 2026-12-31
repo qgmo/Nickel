@@ -103,7 +103,7 @@ theorem endless_node_terminal (X : StillNeume Neume) (unskip : Unskippable X) : 
 theorem repeat_node_endless (X : StillNeume Neume) (unskip : Unskippable X) : <: X :> * X = <: X :># := by
   let R := <: X :>
   have eq : R * X = X * <R * X 丨 X> := repeat_node_concatenation X unskip X
-  have shadow : Shadow (X * <R * X 丨 X>) (X * <>) := unskippable_shadowing X <R * X 丨 X> <> unskip
+  have shadow : X * <R * X 丨 X> ≽ X * <> := unskippable_shadowing X <R * X 丨 X> <> unskip
   rw [skip_law, shadow_equivalence, eq.symm] at shadow
   rw [shadow] at eq
   rw [endless_node_criterion]

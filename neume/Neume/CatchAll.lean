@@ -108,7 +108,7 @@ theorem concatenation_catch_all_criterion (X Y : Neume) : CatchAll (X * Y) ↔ C
     exact And.intro catch_all_x rest
    )
   have can_catch_all : CatchAll X ∧ CatchAll (X# 丨 Y) -> CatchAll (X * Y) := fun and => (by
-    have first : Shadow (X * Y) (X#) := shadowing X Y # ((shadow_equivalence Y #).mpr (or_mask Y))
+    have first : X * Y ≽ X# := shadowing X Y # ((shadow_equivalence Y #).mpr (or_mask Y))
     rw [shadow_equivalence] at first
     have second : [X]? * Y = X * Y 丨 Y := skippable_concatenation X Y
     rw [and.left] at second
