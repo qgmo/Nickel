@@ -93,7 +93,7 @@ notation "[" X "]" "?" => X 丨 <>
 notation (priority := high) "[" X "]" => X 丨 $ --会和列表冲突
 notation:lead X:max "#" => X * # -- 去跳过化操作
 
-/-- 不可跳过-/
+/-- 不可跳过 -/
 def Unskippable {Neume : Type} [Neumatic Neume] (X : Neume) : Prop := (X#) ≽ X
 
 /-- 经过节点 类似质数，前面不可再分（后面可能吞掉可跳过或可选节点）-/

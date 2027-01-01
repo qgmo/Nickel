@@ -35,6 +35,7 @@ import Neume.Power
 
 import Neume.shadowing.Shadowing
 import Neume.shadowing.MutualShadow
+import Neume.shadowing.Unskippable
 
 import Neume.operator.Duality
 import Neume.operator.Commutativity
@@ -54,6 +55,8 @@ import Neume.repeat.EndlessNode
 import Neume.repeat.InnerCongruent
 import Neume.repeat.Unfold
 import Neume.repeat.RondoNode
+
+import Neume.mode.NeumeMode
 
 import Neume.nickel.ContentNode
 import Neume.nickel.minecraft.ExecuteCommand

@@ -37,6 +37,12 @@ theorem skippable_catch_all (X : Neume) : CatchAll [X]? := by
   unfold AdjacentShadow
   rw [or_associativity, skip_catch_all]
 
+/-- 可跳过兜底律（非不可跳过版本） -/
+theorem not_unskippable_catch_all (X : Neume) : ¬ Unskippable X -> CatchAll X := fun un_skippable =>
+  match Classical.em (CatchAll X) with
+  |Or.inl catch_all => catch_all
+  |Or.inr no_catch_all => absurd (no_catch_all_unskippable X no_catch_all) un_skippable
+
 /-- 可跳过或律 -/
 theorem skippable_or (X Y: Neume): X 丨 [Y]? = [X 丨 Y]? := by rw[or_associativity X Y <>]
 

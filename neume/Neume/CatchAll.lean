@@ -75,6 +75,19 @@ theorem catch_all_concatenation (X Y: Neume) (x_catch_all : CatchAll X) (y_catch
   )
   rw [eq, or_associativity, y_catch_all]
 
+/-- 兜底或律 -/
+theorem catch_all_or (X Y: Neume) : CatchAll X ∨ CatchAll Y -> CatchAll (X 丨 Y) := fun or => by match or with
+  |Or.inl x_catch => (
+    rw [x_catch]
+    exact x_catch
+  )
+  |Or.inr y_catch => (
+    intro Z
+    unfold AdjacentShadow
+    rw [or_associativity]
+    rw [y_catch]
+  )
+
 /-- 兜底律 -/
 theorem catch_all_law (X Y : Neume) : [X * Y]? = [X * Y] -> CatchAll X := fun eq =>
   match Classical.em (CatchAll (X * Y)) with

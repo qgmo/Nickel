@@ -23,7 +23,7 @@
  次级许可证声明的中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
 -/
 
-import Neume.Operators
+import Neume.shadowing.Shadowing
 open Neumatic
 variable {Neume : Type} [Neumatic Neume]
 
@@ -72,6 +72,17 @@ theorem terminal_or (X Y: Neume) (terminal_x : Terminal X) (terminal_y : Termina
   |Or.inr no_catch_all => rw [neume_distributivity X Y Z no_catch_all, terminal_x, terminal_y]
   |Or.inl catch_all => rw [catch_all, terminal_x]
 
+/-- 终止连接律 -/
+theorem terminal_concatenation (X Y: Neume) : Terminal X ∨ Terminal Y -> Terminal (X * Y) := fun or => by match or with
+  |Or.inl x_terminal =>(
+    rw [x_terminal]
+    exact x_terminal
+  )
+  |Or.inr y_terminal =>(
+    intro Z
+    rw [concatenation_associativity ,y_terminal]
+  )
+
 /-- 或终止判定律 -/
 theorem or_terminal_criterion (X Y : Neume) : Terminal <X 丨 Y> ↔ Terminal X ∧ X 丨 Y = X 丨 Y# := by
   -- 正推
@@ -97,3 +108,10 @@ theorem or_terminal_criterion (X Y : Neume) : Terminal <X 丨 Y> ↔ Terminal X 
     exact terminal
   )
   exact Iff.intro can_process can_terminal
+
+/-- 终止不可跳过律 -/
+theorem terminal_unskippable (X : Neume) (terminal : Terminal X) : Unskippable X := (by
+  unfold Unskippable
+  rw [terminal]
+  exact duplicate_shadowing X
+)
