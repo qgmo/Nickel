@@ -164,3 +164,28 @@ theorem inner_congruent_order_reduction (m n : Nat) (A B: StillNeume Neume) (les
   exact Congruent.transitivity m (Ra.neume m) (Rb.neume (m + k)) (Rb.neume m) middle
     (Congruent.symmetry m (Rb.neume m) (Rb.neume (m + k)) (steady_law Rb m k))
 )
+
+/-- 内同余遮蔽律 -/
+theorem inner_congruent_shadow (n : Nat) (A B : StillNeume Neume) (require : n > 0) (mod : A ⊜_n B) : A ∼ B :=
+  have emm : ∀ P Q : StillNeume Neume, P ⊜_1 Q -> P ≽ Q := fun P Q modPQ => (by
+    let S := RepresentativeSequence P
+    let T := RepresentativeSequence Q
+    have first : S.neume 1 ∼ T.neume 1 := (congruence_shadow 1 (S.neume 1) (T.neume 1) Nat.one_pos modPQ).left
+    have eq : S 丨 T ≡ S := fun m : Nat => match m with
+      |0 => Congruent.zero (S.neume 0 丨 T.neume 0) (S.neume 0)
+      |k + 1 => (by
+        have s_shadow : S.neume (k + 1) ≽ S.neume 1 := (steady_shadow S k).right
+        have t_shadow : T.neume 1 ≽ T.neume (k + 1) := (steady_shadow T k).left
+        have middle : S.neume (k + 1) ≽ T.neume 1 := shadow_transitivity (S.neume (k + 1)) (S.neume 1) (T.neume 1) s_shadow first.left
+        have shadow : S.neume (k + 1) ≽ T.neume (k + 1) := shadow_transitivity (S.neume (k + 1)) (T.neume 1) (T.neume (k + 1)) middle t_shadow
+        rw [shadow_equivalence] at shadow
+        show S.neume (k + 1) 丨 T.neume (k + 1) ≡_(k + 1) S.neume (k + 1)
+        rw [shadow]
+        exact Congruent.reflexivity (k + 1) (S.neume (k + 1))
+      )
+    rw [shadow_equivalence, representative_sequence_law P, representative_sequence_law Q]
+    exact Quotient.sound eq
+  )
+  have mod1 : A ⊜_1 B := inner_congruent_order_reduction 1 n A B require mod
+  have back1 : B ⊜_1 A := Congruent.symmetry 1 ((RepresentativeSequence A).neume 1) ((RepresentativeSequence B).neume 1) mod1
+  And.intro (emm A B mod1) (emm B A back1)

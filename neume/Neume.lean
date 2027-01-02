@@ -58,5 +58,7 @@ import Neume.repeat.RondoNode
 
 import Neume.mode.NeumeMode
 
+import Neume.ambitus.Ambitus
+
 import Neume.nickel.ContentNode
 import Neume.nickel.minecraft.ExecuteCommand

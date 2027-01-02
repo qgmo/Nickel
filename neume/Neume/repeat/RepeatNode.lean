@@ -27,6 +27,7 @@ import Neume.repeat.RepeatNeume
 import Neume.repeat.StillFlatten
 import Neume.CatchAll
 import Neume.Terminal
+import Neume.ambitus.Ambitus
 open Neumatic
 variable {Neume : Type} [Neumatic Neume]
 
@@ -183,4 +184,13 @@ theorem repeat_node_absorb (X : StillNeume Neume) (unskippable : Unskippable X) 
   have front : <: X :> * L = X * L * L := congrArg (fun Z : StillNeume Neume => Z * L) eq
   rw [concatenation_associativity, repeat_node_idempotence, eq.symm] at front
   exact front
+)
+
+variable {Input : Type}
+
+/-- 反复节点音域律 -/
+theorem repeat_node_ambitus (ambitus : Ambitus (StillNeume Neume) Input) (X : StillNeume Neume) (unskip: Unskippable X) :
+ambitus.of <: X :> = ambitus.of X := (by
+  rw [repeat_node_equation X unskip]
+  exact unskippable_ambitus ambitus X [: X :]? unskip
 )

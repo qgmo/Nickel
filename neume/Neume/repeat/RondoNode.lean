@@ -101,3 +101,13 @@ theorem endless_node_rondo (X : StillNeume Neume) (unskip : Unskippable X) :
   have progressive : Progressive F := endless_node_progressive X unskip
   rondo_node_uniqueness F progressive (<: X :>#) <: F :> (endless_equation X unskip) (rondo_node_equation F progressive)
 )
+
+variable {Input : Type}
+
+/-- 回旋节点音域律 -/
+theorem rondo_node_ambitus (ambitus : Ambitus (StillNeume Neume) Input) (F : UnfoldFunction Neume) (progressive : Progressive F) :
+ambitus.of <: F :> = ambitus.of (F #) := by
+  have mod0 : <: F :> ⊜_0 # := Congruent.zero ((RepresentativeSequence <: F :>).neume 0) ((RepresentativeSequence (#)).neume 0)
+  have mod : F <: F :> ⊜_1 F # := progressive 0 <: F :> # mod0
+  rw [(rondo_node_equation F progressive).symm] at mod
+  exact (mutual_shadow_ambitus ambitus <: F :> (F #)).mp (inner_congruent_shadow 1 <: F :> (F #) Nat.one_pos mod)

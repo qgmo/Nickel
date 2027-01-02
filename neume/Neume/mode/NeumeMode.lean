@@ -1,29 +1,28 @@
 /-
-Copyright 2027 QGMoe
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
+ Copyright 2027 QGMoe
 
-http://www.apache.org/licenses/LICENSE-2.0
+ This program and the accompanying materials are made available under the
+ terms of the Eclipse Public License 2.0 which is available at
+ https://www.eclipse.org/legal/epl-2.0/
 
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+ This Source Code may also be made available under the following
+ Secondary Licenses when the conditions for such availability set forth
+ in the Eclipse Public License, v. 2.0 are satisfied: GNU General Public
+ License, version 2 or any later version.
 
-版权所有 2027 QGMoe
-根据Apache许可证第2.0版（“本许可证”）许可；
-除非符合本许可证的规定，否则你不得使用此文件。
-你可以在此获取本许可证的副本：
+ SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later
 
-http://www.apache.org/licenses/LICENSE-2.0
+ 版权所有 2027 QGMoe
 
-除非所适用法律要求或经书面同意，在本许可证下分发的软件是“按原样”分发的，
-没有任何形式的担保或条件，不论明示或默示。
-请查阅本许可证了解有关本许可证下许可和限制的具体要求。
-中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
+ 本程序及随附材料根据Eclipse公共许可证第2.0版的条款提供，该许可证见
+ https://www.eclipse.org/legal/epl-2.0/
+
+ 当满足Eclipse公共许可证2.0版规定的次级许可证可用条件时，源代码也可以根据以下
+ 次级许可证提供：GNU通用公共许可证第2版或其任何后续版本。
+
+ 次级许可证声明的中文译文来自开放原子开源基金会，非官方译文，如有疑议请以英文原文为准
 -/
+
 
 import Neume.shadowing.Unskippable
 import Neume.Terminal
