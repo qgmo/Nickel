@@ -27,7 +27,7 @@
 
 package 清汩萌.镍.snbt;
 
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagByteArray;
 import net.minecraft.nbt.NBTTagCompound;
@@ -96,7 +96,7 @@ public final class TestNBTPathResolve extends 镍测试 {
     }
 
     @Nonnull
-    private List<NBTBase> resolve(final @Nonnull String path) throws CommandException {
+    private List<NBTBase> resolve(final @Nonnull String path) throws NickelException {
         return NBTPathTestSupport.parse(path).resolve(root);
     }
 
@@ -105,7 +105,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * 简单键命中
      */
     @Test
-    public void resolveSimpleKeyTest() throws CommandException {
+    public void resolveSimpleKeyTest() throws NickelException {
         final List<NBTBase> res = resolve("name");
         Assertions.assertEquals(1,res.size());
         Assertions.assertEquals(new NBTTagString("GeoCraft"),res.get(0));
@@ -116,7 +116,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * 嵌套键命中，且返回原树中同一实例
      */
     @Test
-    public void resolveNestedKeyTest() throws CommandException {
+    public void resolveNestedKeyTest() throws NickelException {
         final List<NBTBase> res = resolve("pos.x");
         Assertions.assertEquals(1,res.size());
         Assertions.assertEquals(new NBTTagInt(1),res.get(0));
@@ -128,7 +128,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * 未命中与类型不符（对字符串取子键）均返回空集，不抛
      */
     @Test
-    public void resolveMissTest() throws CommandException {
+    public void resolveMissTest() throws NickelException {
         Assertions.assertTrue(resolve("nosuch").isEmpty());
         Assertions.assertTrue(resolve("pos.nosuch").isEmpty());
         Assertions.assertTrue(resolve("name.x").isEmpty()); //字符串不是复合，类型不符
@@ -143,7 +143,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * 列表索引：正索引、负索引（从尾数）与双向越界
      */
     @Test
-    public void resolveIndexTest() throws CommandException {
+    public void resolveIndexTest() throws NickelException {
         Assertions.assertEquals(new NBTTagString("a"),resolve("list[0]").get(0));
         Assertions.assertEquals(new NBTTagString("c"),resolve("list[2]").get(0));
         Assertions.assertEquals(new NBTTagString("c"),resolve("list[-1]").get(0));
@@ -157,7 +157,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * 三种数组的索引求值（元素装箱为新标签），含 LongArray 的极值
      */
     @Test
-    public void resolveArrayIndexTest() throws CommandException {
+    public void resolveArrayIndexTest() throws NickelException {
         Assertions.assertEquals(2,((net.minecraft.nbt.NBTTagByte) resolve("bytes[1]").get(0)).getByte());
         Assertions.assertEquals(new NBTTagInt(30),resolve("ints[-1]").get(0));
         Assertions.assertEquals(new NBTTagLong(Long.MIN_VALUE),resolve("longs[0]").get(0));
@@ -171,7 +171,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * [] 全部节点的多分支扇出：列表返回原实例，数组返回装箱副本
      */
     @Test
-    public void resolveAllTest() throws CommandException {
+    public void resolveAllTest() throws NickelException {
         final List<NBTBase> listAll = resolve("list[]");
         Assertions.assertEquals(3,listAll.size());
         Assertions.assertSame(root.getTagList("list",8).get(0),listAll.get(0)); //列表元素是原实例
@@ -186,7 +186,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * 多分支扇出后续接键：players[].id 得到全部 id
      */
     @Test
-    public void resolveFanOutTest() throws CommandException {
+    public void resolveFanOutTest() throws NickelException {
         final List<NBTBase> ids = resolve("players[].id");
         Assertions.assertEquals(3,ids.size());
         Assertions.assertEquals(new NBTTagInt(1),ids.get(0));
@@ -199,7 +199,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * [{...}] 列表复合过滤：按值筛选复合元素
      */
     @Test
-    public void resolveListCompoundTest() throws CommandException {
+    public void resolveListCompoundTest() throws NickelException {
         Assertions.assertEquals(2,resolve("players[{id:1}]").size());
         Assertions.assertEquals(1,resolve("players[{id:2}]").size());
         Assertions.assertTrue(resolve("players[{id:3}]").isEmpty());
@@ -211,7 +211,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * 键值过滤：a{...} 命中与不命中
      */
     @Test
-    public void resolveTagValueFilterTest() throws CommandException {
+    public void resolveTagValueFilterTest() throws NickelException {
         Assertions.assertEquals(1,resolve("pos{x:1}").size());
         Assertions.assertTrue(resolve("pos{x:9}").isEmpty());
         Assertions.assertEquals(1,resolve("pos{x:1,y:2}.z").size());
@@ -222,7 +222,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * 根复合过滤 {..}：匹配返回根自身，否则空集
      */
     @Test
-    public void resolveRootCompoundTest() throws CommandException {
+    public void resolveRootCompoundTest() throws NickelException {
         final List<NBTBase> hit = resolve("{count:42}");
         Assertions.assertEquals(1,hit.size());
         Assertions.assertSame(root,hit.get(0));
@@ -246,7 +246,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * 深嵌套：12 层复合逐层下钻命中
      */
     @Test
-    public void resolveDeepNestingTest() throws CommandException {
+    public void resolveDeepNestingTest() throws NickelException {
         final NBTTagCompound deepRoot = new NBTTagCompound();
         NBTTagCompound cur = deepRoot;
         final StringBuilder pathStr = new StringBuilder();
@@ -271,7 +271,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * 长列表：1000 元素的索引、负索引、越界与全量扇出
      */
     @Test
-    public void resolveLongListTest() throws CommandException {
+    public void resolveLongListTest() throws NickelException {
         final NBTTagCompound bigRoot = new NBTTagCompound();
         final NBTTagList list = new NBTTagList();
         for(int i=0;i<1000;i++) list.appendTag(new NBTTagInt(i));
@@ -288,7 +288,7 @@ public final class TestNBTPathResolve extends 镍测试 {
      * resolveParents：返回末节点之前各分支的父标签
      */
     @Test
-    public void resolveParentsTest() throws CommandException {
+    public void resolveParentsTest() throws NickelException {
         final List<NBTBase> parents = NBTPathTestSupport.parse("pos.x").resolveParents(root);
         Assertions.assertEquals(1,parents.size());
         Assertions.assertSame(root.getTag("pos"),parents.get(0));

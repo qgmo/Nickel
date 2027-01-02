@@ -31,7 +31,7 @@ import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.nbt.SNBTScanner;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -97,7 +97,7 @@ public final class TestSNBTScanner {
      * Claude Generated
      * 按用例的 mode 选择扫描入口（compound=scanNBTFromInput，single=scanSingleNBTFromInput）
      */
-    private static void scan(final @Nonnull SNBTTestSupport.SNBTCase data) throws CommandException, NickelScanEOFSignal {
+    private static void scan(final @Nonnull SNBTTestSupport.SNBTCase data) throws NickelException, NickelScanEOFSignal {
         final InputReader input = SNBTTestSupport.newInput(data.input);
         if("single".equals(data.mode)) SNBTScanner.scanSingleNBTFromInput(input);
         else SNBTScanner.scanNBTFromInput(input);

@@ -28,7 +28,7 @@
 package 清汩萌.镍.snbt;
 
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -73,7 +73,7 @@ public final class TestNBTPathScanConsistency extends 镍测试 {
         try{
             NBTPathTestSupport.parse(input);
             return "通过";
-        }catch (final CommandException e){
+        }catch (final NickelException e){
             return "报错";
         }
     }
@@ -85,7 +85,7 @@ public final class TestNBTPathScanConsistency extends 镍测试 {
             return "通过";
         }catch (final NickelScanEOFSignal e){
             return "信号";
-        }catch (final CommandException e){
+        }catch (final NickelException e){
             return "报错";
         }
     }
