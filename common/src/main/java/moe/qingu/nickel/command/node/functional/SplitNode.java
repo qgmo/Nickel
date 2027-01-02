@@ -28,16 +28,15 @@
 package moe.qingu.nickel.command.node.functional;
 
 import com.google.common.collect.ImmutableList;
+import it.unimi.dsi.fastutil.objects.Reference2ReferenceLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceMap;
-import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
 import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.claim.Claimer;
-import moe.qingu.nickel.command.utils.OptionalMode;
+import moe.qingu.nickel.neume.RestNeume;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
-import moe.qingu.nickel.text.ImmutableText;
 import moe.qingu.nickel.text.Texts;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
@@ -45,11 +44,9 @@ import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
-import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.node.StemNode;
 import moe.qingu.nickel.command.branch.CommandBranch;
 import moe.qingu.nickel.command.branch.SplitCommandBranch;
-import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -57,18 +54,16 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 智能分支节点，可以根据{@link ISmartNode#claim(InputReader)}自动推断出下一个节点。
- * @see ISmartNode
  * @author QiguaiAAAA
  */
-public final class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumentaryNode<S,B> {
+public final class SplitNode<S,B> extends StemNode<S,B> implements IDocumentaryNode<S,B> {
     private final @Nonnull ImmutableList<Choice<S, B>> choices;
-    private final @Nonnull Reference2ReferenceMap<ICommandNode<? super S,? super B>,CommandBranch> branchMap = new Reference2ReferenceOpenHashMap<>();
+    private final @Nonnull Reference2ReferenceMap<ICommandNode<? super S,? super B>,CommandBranch> branchMap = new Reference2ReferenceLinkedOpenHashMap<>();
     private SplitCommandBranch curBranch;
-    private TextBuilder<?> document;
+    private TextBuilder<?> document = Texts.plain("todo");
 
-    public SmartSplitNode(@Nonnull final List<Choice<S, B>> choices,
-                          @Nullable final ICommandNode<? super S, ? super B> childNode) {
+    public SplitNode(@Nonnull final List<Choice<S, B>> choices,
+                     @Nullable final ICommandNode<? super S, ? super B> childNode) {
         super(childNode);
         this.choices = ImmutableList.copyOf(choices);
     }
@@ -157,31 +152,26 @@ public final class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumen
 
     @Nonnull
     @Override
-    public CommandBranch branch() {
-        final List<ImmutableText> choices = new ArrayList<>();
-        final @Nullable CommandBranch defaultBranch = childNode == null?null:childNode.branch();
-        final boolean optional = defaultBranch != null && defaultBranch.isEmpty();
-        if(defaultBranch != null && !optional){
-            branchMap.put(childNode,defaultBranch);
-            choices.add(defaultBranch.getDocuments().get(0));
-        }
-        this.choices.stream()
-                .map(choice -> Pair.of(choice.node,choice.node.branch()))
-                .filter(pair -> !pair.getValue().isEmpty())
-                .forEach(pair -> {
-                    choices.add(pair.getValue().getDocuments().get(0));
-                    if(branchMap.containsKey(pair.getKey())) return;
-                    branchMap.put(pair.getKey(),pair.getValue());
-                });
+    public SplitCommandBranch branch() {
+        this.choices.forEach(choice -> branchMap.computeIfAbsent(choice.node, k -> {
+            final @Nonnull CommandBranch branch = choice.node.branch();
+            if(choice.claimer != null) branch.concat(RestNeume.unknown());
+            return branch;
+        }));
 
-        this.document = IDocumentaryNode.formatAsRouter(
-                choices.stream().map(Texts::wrap).collect(Collectors.toList()),
-                optional? OptionalMode.OPTIONAL: OptionalMode.REQUIRED,
-                false);
+        final @Nullable CommandBranch defaultBranch = childNode == null?null:childNode.branch();
+        if(defaultBranch != null) branchMap.put(childNode,defaultBranch);
 
         this.curBranch = new SplitCommandBranch(branchMap.values());
-        curBranch.setEndDocument(this.document);
         return this.curBranch;
+    }
+
+    @Nonnull
+    @Override
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        final @Nullable ICommandNode<? super S, ?> node = findNextNode(input);
+        if(node == null) return ClaimResult.YES; // <>
+        return node.claim(input);
     }
 
     @Nonnull
@@ -192,24 +182,22 @@ public final class SmartSplitNode<S,B> extends StemNode<S,B> implements IDocumen
 
     public static final class Choice<S,B>{
         private final @Nonnull ICommandNode<? super S,? super B> node;
-        private final Claimer<? super S> claimer;
-
-        public Choice(@Nonnull final ISmartNode<? super S, ? super B> node,
-                      @Nullable final Claimer<? super S> claimer) {
-            this.node = Objects.requireNonNull(node);
-            this.claimer = claimer;
-        }
+        private final @Nullable Claimer<? super S> claimer;
 
         public Choice(@Nonnull final ICommandNode<? super S, ? super B> node,
-                      @Nonnull final Claimer<? super S> claimer) {
+                      @Nullable final Claimer<? super S> claimer) {
             this.node = Objects.requireNonNull(node);
             this.claimer = Objects.requireNonNull(claimer);
         }
 
         @Nonnull
         private ClaimResult claims(final @Nonnull InputReader<? extends S> input){
-            if(claimer != null) return claimer.claim(input);
-            else return ((ISmartNode<? super S,? super B>) node).claim(input);
+            if(claimer != null){
+                input.skipWhitespaces();
+                if(!input.canRead()) return ClaimResult.UNKNOWN;
+                return claimer.judge(input);
+            }
+            else return node.claim(input);
         }
     }
 }

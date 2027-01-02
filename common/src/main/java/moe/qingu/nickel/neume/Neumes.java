@@ -44,21 +44,21 @@ public final class Neumes {
     }
 
     @Nonnull
-    public static <T extends Neume<T>> Either<Neume<?>, T, CompoundNeume.Or> skippable(final @Nonnull T neume){
+    public static <T extends Neume<?>> Either<Neume<?>, T, CompoundNeume.Or> skippable(final @Nonnull T neume){
         if(neume.getMode().isCatchAll()) return Either.left(neume);
         return Either.right(neume.or(SKIP));
     }
 
     @Nonnull
-    public static <T extends Neume<T>> Either<Neume<?>, T, CompoundNeume.Or> optional(final @Nonnull T neume){
+    public static <T extends Neume<?>> Either<Neume<?>, T, CompoundNeume.Or> optional(final @Nonnull T neume){
         if(neume.getMode().isCatchAll()) return Either.left(neume);
         return Either.right(neume.or(CLOSING));
     }
 
     @Nonnull
-    public static <T extends Neume<T>> Either<Neume<?>, T, CompoundNeume.Concatenation> unskippable(final @Nonnull T neume){
+    public static <T extends Neume<?>> Either<Neume<?>, T, CompoundNeume.Concatenation> unskippable(final @Nonnull T neume){
         if(neume.getMode().isTerminal()) return Either.left(neume);
-        return Either.right(neume.then(MASK));
+        return Either.right(neume.concat(MASK));
     }
 
     private Neumes(){}

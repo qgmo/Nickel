@@ -40,7 +40,7 @@ public abstract class Neume<SELF extends Neume<SELF>> implements TextProvider {
     Neume() {}
 
     @Nonnull
-    public final CompoundNeume.Concatenation then(final @Nonnull Neume<?> r){
+    public final CompoundNeume.Concatenation concat(final @Nonnull Neume<?> r){
         return new CompoundNeume.Concatenation(this, r);
     }
 

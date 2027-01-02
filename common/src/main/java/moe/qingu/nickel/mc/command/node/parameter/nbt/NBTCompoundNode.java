@@ -81,7 +81,7 @@ public class NBTCompoundNode<S,B> extends ParameterNode<NBTTagCompound,S,B> {
 
     @Nonnull
     @Override
-    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+    public ClaimResult recognise(@Nonnull final InputReader<? extends S> input) {
         input.skipWhitespaces();
         if(!input.canRead()) return ClaimResult.UNKNOWN;
         return input.read() == '{'? ClaimResult.YES: ClaimResult.NO;

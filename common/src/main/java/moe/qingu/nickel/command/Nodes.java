@@ -37,7 +37,7 @@ import moe.qingu.nickel.command.builder.logic.LeafLogicNodeBuilder;
 import moe.qingu.nickel.command.builder.logic.RelayLogicNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.ForEachNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.PermitNodeBuilder;
-import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
+import moe.qingu.nickel.command.builder.functional.SplitNodeBuilder;
 import moe.qingu.nickel.command.builder.literal.LiteralNodeBuilder;
 import moe.qingu.nickel.command.builder.literal.LiteralsNodeBuilder;
 import moe.qingu.nickel.command.builder.parameter.FastParameterNodeBuilder;
@@ -85,8 +85,8 @@ public class Nodes<SOURCE, BACKGROUND> {
     }
 
     @Nonnull
-    public <S extends SOURCE,B extends BACKGROUND> SmartSplitNodeBuilder.Outer<S, B> smart(){
-        return new SmartSplitNodeBuilder.Outer<>();
+    public <S extends SOURCE,B extends BACKGROUND> SplitNodeBuilder.Outer<S, B> split(){
+        return new SplitNodeBuilder.Outer<>();
     }
 
     @Nonnull

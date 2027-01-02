@@ -36,18 +36,8 @@ import javax.annotation.Nonnull;
  */
 @FunctionalInterface
 public interface Claimer<SOURCE>{
-
     @Nonnull
-    default ClaimResult claim(@Nonnull final InputReader<? extends SOURCE> input){
-        input.skipWhitespaces();
-        if(!input.canRead()) return ClaimResult.UNKNOWN;
-        final int cur = input.getCursor();
-        try {
-            return judge(input);
-        }finally {
-            input.setCursor(cur);
-        }
-    }
+    ClaimResult judge(@Nonnull final InputReader<? extends SOURCE> input);
 
     @Nonnull
     default <S extends SOURCE> Claimer<S> then(@Nonnull final Claimer<? super S> claimer){
@@ -56,7 +46,4 @@ public interface Claimer<SOURCE>{
             return res.isUnsure()? claimer.judge(input): res;
         };
     }
-
-    @Nonnull
-    ClaimResult judge(@Nonnull final InputReader<? extends SOURCE> input);
 }

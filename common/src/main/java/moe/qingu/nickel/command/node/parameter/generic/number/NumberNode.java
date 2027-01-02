@@ -69,7 +69,7 @@ public abstract class NumberNode<T extends Number,S,B> extends TokenizeParameter
 
     @Nonnull
     @Override
-    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
-        return Claimers.NUMBER.claim(input);
+    public ClaimResult recognise(@Nonnull final InputReader<? extends S> input) {
+        return Claimers.NUMBER.judge(input);
     }
 }

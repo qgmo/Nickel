@@ -39,6 +39,7 @@ import moe.qingu.nickel.mc.command.source.McCommandSource;
 import moe.qingu.nickel.mc.command.source.McSuggestionBackground;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.branch.CommandBranch;
+import moe.qingu.nickel.neume.Neumes;
 import moe.qingu.nickel.reader.InputReader;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
@@ -76,7 +77,8 @@ public abstract class MinecraftCommandNode<S extends McCommandSource> extends St
     public void init(){
         if(this.childNode == null) return;
         this.branch = this.childNode.branch();
-        this.branch.finish(name);
+        this.branch.concat(Neumes.literal(this.name));
+        this.branch.finish();
     }
 
     @Nonnull

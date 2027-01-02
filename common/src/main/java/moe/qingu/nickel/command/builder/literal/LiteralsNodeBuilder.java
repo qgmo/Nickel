@@ -29,7 +29,6 @@ package moe.qingu.nickel.command.builder.literal;
 
 import it.unimi.dsi.fastutil.objects.*;
 import moe.qingu.nickel.command.builder.INodeBuilder;
-import moe.qingu.nickel.command.builder.ISmartNodeBuilder;
 import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.node.ICommandNode;
 import moe.qingu.nickel.command.node.functional.PermitNode;
@@ -49,7 +48,7 @@ import static moe.qingu.nickel.command.node.functional.PermitNode.*;
  * @author QiguaiAAAA
  */
 public class LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralsNodeBuilder<SOURCE, BACKGROUND, SELF>>
-        implements ISmartNodeBuilder<SOURCE, BACKGROUND,LiteralsNode<SOURCE, BACKGROUND>> {
+        implements INodeBuilder<SOURCE, BACKGROUND, LiteralsNode<SOURCE, BACKGROUND>> {
     protected final Object2ReferenceMap<String, INodeBuilder<? super SOURCE,? super BACKGROUND,
             ? extends ICommandNode<? super SOURCE,? super BACKGROUND>>> literal2NodeMap = new Object2ReferenceOpenHashMap<>();
     protected final Reference2ReferenceMap<INodeBuilder<?,?,?>, Predicate<? super CommandContext<? extends SOURCE>>>

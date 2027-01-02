@@ -50,6 +50,7 @@ import static moe.qingu.nickel.text.Texts.plain;
 /**
  * @author QiguaiAAAA
  */
+@Deprecated
 public interface IDocumentaryNode<S,B> extends ICommandNode<S,B>{
     String REQUIRED_FORMAT_BEGIN = "<";
     String REQUIRED_FORMAT_END = ">";
@@ -86,6 +87,7 @@ public interface IDocumentaryNode<S,B> extends ICommandNode<S,B>{
             .orElseThrow(RuntimeException::new);
 
     @Nonnull
+    @Deprecated
     IText getDocument();
 
     @Nonnull

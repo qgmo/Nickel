@@ -28,7 +28,10 @@
 package moe.qingu.nickel.command.node;
 
 import moe.qingu.nickel.command.branch.CommandBranch;
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.utils.OptionalMode;
+import moe.qingu.nickel.neume.Neumes;
+import moe.qingu.nickel.reader.InputReader;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -66,7 +69,18 @@ public abstract class StemNode<S,B> implements ICommandNode<S,B> {
     @Nonnull
     @Override
     public CommandBranch branch() {
-        if(childNode == null) return new CommandBranch();
-        return childNode.branch();
+        if(childNode == null) return new CommandBranch(Neumes.SKIP);
+        return childNode.branch(); //<>可以被忽略
+    }
+
+    /**
+     * 自身相当于 {@link moe.qingu.nickel.neume.Neumes#SKIP}
+     * @param input 当前命令的输入。
+     */
+    @Nonnull
+    @Override
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        if(this.childNode == null) return ClaimResult.YES;
+        return this.childNode.claim(input);
     }
 }

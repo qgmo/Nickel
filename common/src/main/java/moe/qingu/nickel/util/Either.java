@@ -31,7 +31,7 @@ import javax.annotation.Nonnull;
 import java.util.Objects;
 import java.util.function.Function;
 
-public abstract class Either<U, A extends U, B extends U> {
+public abstract class Either<U, A, B> {
     private Either(){}
 
     @Nonnull

@@ -33,8 +33,10 @@ import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.argument.ArgumentTypeSource;
 import moe.qingu.nickel.command.exception.syntax.NickelSyntaxException;
 import moe.qingu.nickel.command.node.*;
+import moe.qingu.nickel.command.node.functional.SplitNode;
 import moe.qingu.nickel.command.utils.Decorator;
 import moe.qingu.nickel.command.utils.OptionalMode;
+import moe.qingu.nickel.neume.content.ParameterNeume;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.suggestor.Suggestor;
@@ -59,7 +61,7 @@ import static moe.qingu.nickel.text.Texts.translation;
  * 参数节点是一种也只能是一种一元节点
  * @author QGMoe
  */
-public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOptionalNode<S,B>, ISmartNode<S,B>, ArgumentTypeSource<P> {
+public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOptionalNode<S,B>, ArgumentTypeSource<P> {
 
     public static final String PARAMETER_INNER_NAME_SPLIT = "￥";
 
@@ -164,6 +166,31 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
                 .collect(Collectors.toList()));
     }
 
+    /**
+     * 路由决策
+     * @param input 当前命令的输入。
+     * @return 见 {@link ClaimResult}
+     * @see SplitNode
+     */
+    @Nonnull
+    @Override
+    public final ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        input.skipWhitespaces();
+        switch (optionalMode){
+            case OPTIONAL: return ClaimResult.YES;
+            case REQUIRED: {
+                if(!input.canRead()) return ClaimResult.UNKNOWN;
+                return recognise(input);
+            }
+            default: { //可跳过
+                final @Nonnull ClaimResult result = recognise(input);
+                if(result == ClaimResult.YES) return result;
+                if(this.childNode == null) return ClaimResult.YES; //相当于只有 <>
+                else return this.childNode.claim(input);
+            }
+        }
+    }
+
     @Nonnull
     protected final ClaimResult accept(@Nonnull final InputReader<? extends S> input) {
         final int cur = input.getCursor();
@@ -173,7 +200,7 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
                 case OPTIONAL:{
                     input.skipWhitespaces();
                     return input.canRead()? ClaimResult.YES:ClaimResult.NO;
-                } default: return this.claim(input);
+                } default: return this.recognise(input);
             }
         }finally {
             input.setCursor(cur);
@@ -215,7 +242,7 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
     @Override
     public final CommandBranch branch() {
         this.currentBranch = super.branch();
-        currentBranch.appendDocument(getDocument());
+        currentBranch.concat(ParameterNeume.of(this));
         return currentBranch;
     }
 
@@ -243,16 +270,13 @@ public abstract class ParameterNode<P,S,B> extends StemNode<S,B> implements IOpt
     public abstract void scan(@Nonnull final InputReader<? extends S> input) throws NickelException, NickelScanEOFSignal;
 
     /**
-     * 所有参数都是 {@link ISmartNode}，这意味着可以参与 {@link moe.qingu.nickel.command.node.functional.SmartSplitNode} 的路由
+     * 负责在必选和可跳过模式下认领，不用重置游标
      * @param input 当前命令的输入。
      * @return 见 {@link ClaimResult}
-     * @see moe.qingu.nickel.command.node.functional.SmartSplitNode
+     * @see SplitNode
      */
     @Nonnull
-    @Override
-    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
-        input.skipWhitespaces();
-        if(!input.canRead()) return ClaimResult.UNKNOWN;
+    public ClaimResult recognise(@Nonnull final InputReader<? extends S> input) {
         try {
             this.scan(input);
         }catch (final NickelException ignore){

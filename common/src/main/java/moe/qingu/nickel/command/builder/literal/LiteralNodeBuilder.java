@@ -27,9 +27,8 @@
 
 package moe.qingu.nickel.command.builder.literal;
 
-import moe.qingu.nickel.command.builder.ISmartNodeBuilder;
 import moe.qingu.nickel.command.builder.functional.PermitNodeBuilder;
-import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
+import moe.qingu.nickel.command.builder.functional.SplitNodeBuilder;
 import moe.qingu.nickel.command.node.literal.LiteralNode;
 
 import javax.annotation.Nonnull;
@@ -38,8 +37,7 @@ import javax.annotation.Nonnull;
  * @author QiguaiAAAA
  */
 public class LiteralNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralNodeBuilder<SOURCE, BACKGROUND, SELF>>
-        extends PermitNodeBuilder<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>, SELF>
-        implements ISmartNodeBuilder<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>> {
+        extends PermitNodeBuilder<SOURCE, BACKGROUND, LiteralNode<SOURCE, BACKGROUND>, SELF> {
 
     private final @Nonnull String name;
 
@@ -50,8 +48,8 @@ public class LiteralNodeBuilder<SOURCE, BACKGROUND, SELF extends LiteralNodeBuil
 
     @SuppressWarnings({"unchecked", "deprecation"})
     @Nonnull
-    public SmartSplitNodeBuilder.Inner<SOURCE, BACKGROUND, SELF> smart(){
-        return new SmartSplitNodeBuilder.Inner<>((SELF) this,
+    public SplitNodeBuilder.Inner<SOURCE, BACKGROUND, SELF> split(){
+        return new SplitNodeBuilder.Inner<>((SELF) this,
                 (self, smart) -> self.bakedChildNode = smart.build());
     }
 

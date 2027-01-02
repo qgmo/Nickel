@@ -27,6 +27,7 @@
 
 package moe.qingu.nickel.command.node;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
@@ -51,4 +52,13 @@ public interface ICommandNode<S,B> {
 
     @Nonnull
     CommandBranch branch();
+
+    /**
+     * 当前提供的参数是否与该节点匹配，如果匹配则会走当前节点。
+     * @implSpec  不应当有副作用。
+     * @param input 当前命令的输入。
+     * @return 是否匹配。
+     */
+    @Nonnull
+    ClaimResult claim(@Nonnull final InputReader<? extends S> input);
 }

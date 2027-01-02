@@ -69,7 +69,7 @@ public class NBTPathNode<S,B> extends ParameterNode<NBTPath,S,B> {
 
     @Nonnull
     @Override
-    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+    public ClaimResult recognise(@Nonnull final InputReader<? extends S> input) {
         input.skipWhitespaces();
         if(!input.canRead()) return ClaimResult.UNKNOWN;
         final int cp = input.read();

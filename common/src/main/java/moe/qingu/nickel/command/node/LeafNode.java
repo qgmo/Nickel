@@ -27,18 +27,23 @@
 
 package moe.qingu.nickel.command.node;
 
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelTrailingException;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.command.branch.CommandBranch;
+import moe.qingu.nickel.neume.Neumes;
 import moe.qingu.nickel.reader.InputReader;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.annotation.OverridingMethodsMustInvokeSuper;
 
+/**
+ * @see moe.qingu.nickel.neume.Neumes#CLOSING
+ */
 public class LeafNode<S,B> implements ICommandNode<S,B> {
     protected CommandBranch currentBranch;
 
@@ -60,12 +65,13 @@ public class LeafNode<S,B> implements ICommandNode<S,B> {
     @Nonnull
     @Override
     public final CommandBranch branch(){
-        return this.currentBranch = createBranch();
+        return this.currentBranch = new CommandBranch(Neumes.CLOSING);
     }
 
     @Nonnull
-    protected CommandBranch createBranch(){
-        return new CommandBranch();
+    @Override
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        return ClaimResult.YES;
     }
 
     public static void throwIfTrailing(@Nonnull final InputReader<?> input) throws NickelTrailingException {

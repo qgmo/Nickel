@@ -73,8 +73,8 @@ public abstract class ForgeRegistryEntryNode<E extends IForgeRegistryEntry<E>, S
 
     @Nonnull
     @Override
-    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
-        return ResourceLocations.CLAIM_RESOURCE_LOCATION.claim(input);
+    public ClaimResult recognise(@Nonnull final InputReader<? extends S> input) {
+        return ResourceLocations.CLAIM_RESOURCE_LOCATION.judge(input);
     }
 
     @Nonnull

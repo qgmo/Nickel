@@ -34,6 +34,8 @@ import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelPermissionException;
 import moe.qingu.nickel.command.node.*;
 import moe.qingu.nickel.command.utils.OptionalMode;
+import moe.qingu.nickel.neume.Neume;
+import moe.qingu.nickel.neume.Neumes;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.text.Texts;
@@ -57,17 +59,14 @@ import java.util.stream.Stream;
  * 多字面量节点，可以通过不同的字面量做到不同的分支。<br/>
  * 当提供的参数（args的首个 String）满足以下条件时，匹配会成功：<br/>
  * - 提供的参数是该节点的字面量之一<br/>
- * - 没有提供参数，且当前节点可选<br/>
- *   - 若默认节点是{@link ISmartNode}，则会检查默认节点是否匹配<br/>
- *   - 否则总是认为匹配成功<br/>
  * 当为可选的时候，应当设置默认的子节点
  * @see LiteralNode
  * @see LiteralsNodeBuilder
  * @author QGMoe
  */
-public final class LiteralsNode<S,B> extends PermitNode<S,B> implements ISmartNode<S,B>, IOptionalNode<S,B> {
+public final class LiteralsNode<S,B> extends PermitNode<S,B> implements IOptionalNode<S,B> {
     private final Object2ReferenceMap<String,ICommandNode<? super S,? super B>> literal2Node = new Object2ReferenceOpenHashMap<>();
-    private final Reference2ReferenceMap<ICommandNode<? super S,? super B>, CommandBranch> node2Branch = new Reference2ReferenceOpenHashMap<>();
+    private final Reference2ReferenceMap<ICommandNode<? super S,? super B>, CommandBranch> node2Branch = new Reference2ReferenceLinkedOpenHashMap<>();
     private final Reference2ReferenceMap<ICommandNode<? super S,? super B>, Predicate<? super CommandContext<? extends S>>> node2Predicate = new Reference2ReferenceOpenHashMap<>();
 
     private SplitCommandBranch curBranch;
@@ -197,10 +196,8 @@ public final class LiteralsNode<S,B> extends PermitNode<S,B> implements ISmartNo
 
     @Nonnull
     private ClaimResult ifChildClaims(@Nonnull final InputReader<? extends S> input){
-        if(childNode == null) return ClaimResult.NO;
-        if(childNode instanceof LeafNode) return input.isRemainingEmpty()? ClaimResult.YES: ClaimResult.NO;
-        if(childNode instanceof ISmartNode) return ((ISmartNode<? super S,? super B>) childNode).claim(input); //检查默认节点是否匹配
-        else return ClaimResult.YES;
+        if(childNode == null) return ClaimResult.NO; //不是可选
+        return this.childNode.claim(input);
     }
 
     @Override
@@ -220,23 +217,24 @@ public final class LiteralsNode<S,B> extends PermitNode<S,B> implements ISmartNo
         node2literals.forEach((n, literals) -> {
             if(node2Branch.containsKey(n)) return;
             final CommandBranch branch = n.branch();
-            if(n == this.childNode) branch.appendDocument(
-                    IDocumentaryNode.formatAsRouter(
-                            literals.stream().sorted().map(Texts::plain).collect(Collectors.toList()),
-                            OptionalMode.SKIPPABLE,
-                            false));
-            else branch.appendDocument(IDocumentaryNode.formatAsRouter(
-                    literals.stream().sorted().map(Texts::plain).collect(Collectors.toList()),
-                    OptionalMode.REQUIRED,
-                    false));
+            Neume<?> router = null;
+            for(final String l : literals) {
+                if(router == null) router = Neumes.literal(l);
+                else router.or(Neumes.literal(l));
+            }
+            if(router == null) throw new RuntimeException(); //todo
+            if(n == this.childNode) router = Neumes.skippable(router).get();
+            branch.concat(router);
             node2Branch.put(n, branch);
         });
         if(!node2Branch.containsKey(childNode)) Optional.ofNullable(childNode)
                 .map(ICommandNode::branch)
-                .filter(branch -> !branch.isEmpty())
                 .ifPresent(b -> node2Branch.put(childNode, b));
+        if(childNode != null){
+            final @Nullable CommandBranch branch = node2Branch.remove(childNode);
+            if(branch != null) node2Branch.put(childNode, branch); //最后一位
+        }
         this.curBranch = new SplitCommandBranch(node2Branch.values());
-        curBranch.setEndDocument(getDocument());
         return curBranch;
     }
 
