@@ -33,7 +33,7 @@ import moe.qingu.nickel.nbt.path.node.NBTPathAll;
 import moe.qingu.nickel.nbt.path.node.NBTPathIndex;
 import moe.qingu.nickel.nbt.path.node.NBTPathTag;
 import moe.qingu.nickel.reader.InputReader;
-import net.minecraft.command.CommandException;
+import moe.qingu.nickel.command.exception.NickelException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -63,8 +63,8 @@ public final class TestNBTPathParse extends 镍测试 {
     @MethodSource("pullDataForParse")
     public void parseTest(final @Nonnull ParseCase c){
         if(c.error){
-            final CommandException e = Assertions.assertThrows(
-                    CommandException.class,
+            final NickelException e = Assertions.assertThrows(
+                    NickelException.class,
                     () -> NBTPathTestSupport.parse(c.input)
             );
             镍测试._镍日志_.info("解析用例[{}] 输入=<{}> 报错类型={}",c.name,c.input,e.getClass().getSimpleName());
@@ -78,7 +78,7 @@ public final class TestNBTPathParse extends 镍测试 {
             if(c.expected != null) Assertions.assertEquals(c.expected,path.toString(),"用例："+c.name);
             if(c.length != null) Assertions.assertEquals(c.length.intValue(),path.length(),"用例："+c.name);
             if(c.remaining != null) Assertions.assertEquals(c.remaining,input.getSubInput(input.getCursor()),"用例："+c.name);
-        }catch (final CommandException e){
+        }catch (final NickelException e){
             Assertions.fail("用例 "+c.name+" 不应报错",e);
         }
     }
@@ -92,7 +92,7 @@ public final class TestNBTPathParse extends 镍测试 {
      * 超长路径：100 节点解析后长度与 toString 均正确
      */
     @Test
-    public void longPathTest() throws CommandException {
+    public void longPathTest() throws NickelException {
         final StringBuilder builder = new StringBuilder("n0");
         for(int i=1;i<100;i++) builder.append(".n").append(i);
         final NBTPath path = NBTPathTestSupport.parse(builder.toString());
@@ -105,7 +105,7 @@ public final class TestNBTPathParse extends 镍测试 {
      * toString 不与解析语法往返：引号键 'a.b' 的 toString 是裸 a.b，重新解析会裂成两个节点
      */
     @Test
-    public void toStringNotRoundTripTest() throws CommandException {
+    public void toStringNotRoundTripTest() throws NickelException {
         final NBTPath quoted = NBTPathTestSupport.parse("'a.b'");
         Assertions.assertEquals(1,quoted.length());
         Assertions.assertEquals("a.b",quoted.toString());
@@ -118,7 +118,7 @@ public final class TestNBTPathParse extends 镍测试 {
      * 空白前置的不对称宽容：'a. b' 两节点，'a .b' 在空白处停止只得一节点
      */
     @Test
-    public void whitespaceAsymmetryTest() throws CommandException {
+    public void whitespaceAsymmetryTest() throws NickelException {
         Assertions.assertEquals(2,NBTPathTestSupport.parse("a. b").length());
         final InputReader input = NBTPathTestSupport.readerOf("a .b");
         final NBTPath path = NBTPathReader.readPathFromInput(input);
@@ -131,7 +131,7 @@ public final class TestNBTPathParse extends 镍测试 {
      * subPath 取前缀，超长参数抛 IllegalArgumentException
      */
     @Test
-    public void subPathTest() throws CommandException {
+    public void subPathTest() throws NickelException {
         final NBTPath path = NBTPathTestSupport.parse("a.b.c");
         Assertions.assertEquals("a.b",path.subPath(2).toString());
         Assertions.assertEquals(0,path.subPath(0).length());
