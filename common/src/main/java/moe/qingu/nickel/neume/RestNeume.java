@@ -27,16 +27,52 @@
 
 package moe.qingu.nickel.neume;
 
+import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.text.PlainText;
+import moe.qingu.nickel.text.Texts;
+
+import javax.annotation.Nonnull;
+
 /**
  * 休止节点
  */
 public abstract class RestNeume<SELF extends RestNeume<SELF>> extends SimpleNeume<SELF> {
+    public static final PlainText TEXT = Texts.plain("_").toImmutable();
+
     public RestNeume(final boolean mustCatchAll) {
         super(mustCatchAll);
+    }
+
+    @Nonnull
+    public static RestNeume<?> unknown(){
+        return new HiddenClaimer(false);
     }
 
     @Override
     public final boolean isContent() {
         return false;
+    }
+
+    private final static class HiddenClaimer extends RestNeume<HiddenClaimer>{
+
+        private HiddenClaimer(boolean mustCatchAll) {
+            super(mustCatchAll);
+        }
+
+        @Override
+        public boolean equals(@Nonnull final Object obj) {
+            return this == obj;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(this);
+        }
+
+        @Nonnull
+        @Override
+        public IText provide() {
+            return TEXT;
+        }
     }
 }

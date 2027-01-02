@@ -132,8 +132,8 @@ public class ItemStackNode<S,B> extends ParameterNode<ItemStack,S,B> {
 
     @Nonnull
     @Override
-    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
-        if(allowNBT) return CLAIMER_WITH_NBT.claim(input);
-        else return ResourceLocations.CLAIM_RESOURCE_LOCATION.claim(input);
+    public ClaimResult recognise(@Nonnull final InputReader<? extends S> input) {
+        if(allowNBT) return CLAIMER_WITH_NBT.judge(input);
+        else return ResourceLocations.CLAIM_RESOURCE_LOCATION.judge(input);
     }
 }

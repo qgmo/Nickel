@@ -27,16 +27,32 @@
 
 package moe.qingu.nickel.neume.content;
 
+import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.neume.ContentNeume;
+import moe.qingu.nickel.neume.Neume;
+import moe.qingu.nickel.neume.Neumes;
 import moe.qingu.nickel.text.builder.TextBuilder;
+import moe.qingu.nickel.text.style.HoverEvents;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
+import static moe.qingu.nickel.text.Texts.translation;
 
 public final class ParameterNeume extends ContentNeume<ParameterNeume> { //todo
     private final @Nonnull ParameterNode<?, ? ,?> node;
 
-    public ParameterNeume(@Nonnull final ParameterNode<?, ?, ?> node) {
+    @Nonnull
+    public static Neume<?> of(@Nonnull final ParameterNode<?,?,?> node){
+        switch (node.getOptionalMode()){
+            case REQUIRED:return new ParameterNeume(node);
+            case SKIPPABLE:return new ParameterNeume(node).or(Neumes.SKIP);
+            default:return new ParameterNeume(node).or(Neumes.CLOSING);
+        }
+    }
+
+    private ParameterNeume(@Nonnull final ParameterNode<?, ?, ?> node) {
         super(false);
         this.node = node;
     }
@@ -54,6 +70,11 @@ public final class ParameterNeume extends ContentNeume<ParameterNeume> { //todo
     @Nonnull
     @Override
     public TextBuilder<?> provide() {
-        return node.getDocument();
+        final @Nonnull TextBuilder<?> document = translation(node.getTranslationKey())
+                .append(IDocumentaryNode.PARA_SPLIT)
+                .append(translation(node.getTypeTranslationKey()));
+        final @Nullable TextBuilder<?> hover = node.getHoverDocument();
+        if(hover != null) document.hoverTo(HoverEvents.SHOW_TEXT).content(hover);
+        return document;
     }
 }

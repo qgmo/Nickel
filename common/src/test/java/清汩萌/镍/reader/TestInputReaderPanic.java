@@ -33,6 +33,7 @@ import moe.qingu.nickel.command.exception.NickelCommandException;
 import moe.qingu.nickel.command.exception.NickelRuntimeException;
 import moe.qingu.nickel.command.exception.NickelScanEOFSignal;
 import moe.qingu.nickel.command.branch.CommandBranch;
+import moe.qingu.nickel.neume.Neumes;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.exception.NickelException;
 import org.junit.jupiter.api.Assertions;
@@ -118,7 +119,7 @@ public final class TestInputReaderPanic {
     public void panicDispatchByBranchTest(){
         final @Nonnull InputReader reader = new InputReader("abc");
         final @Nonnull CommandContext ctx = new ExecuteContext(reader,new Object());
-        final @Nonnull CommandBranch branch = new CommandBranch();
+        final @Nonnull CommandBranch branch = new CommandBranch(Neumes.CLOSING);
         final CommandContext.ContextStack<CommandBranch> stack = ctx.enter(branch);
         final @Nonnull NickelCommandException e = Assertions.assertThrows(
                 NickelCommandException.class,

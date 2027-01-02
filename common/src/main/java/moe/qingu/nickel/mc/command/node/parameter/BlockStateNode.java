@@ -128,8 +128,8 @@ public class BlockStateNode<S,B> extends TokenizeParameterNode.Single<IBlockStat
 
     @Nonnull
     @Override
-    public ClaimResult claim(@Nonnull InputReader<? extends S> input) {
-        return DEFAULT_CLAIMER.claim(input);
+    public ClaimResult recognise(@Nonnull InputReader<? extends S> input) {
+        return DEFAULT_CLAIMER.judge(input);
     }
 
     @Nullable

@@ -29,10 +29,12 @@ package moe.qingu.nickel.mc.command.node.functional;
 
 import com.google.common.annotations.Beta;
 import com.google.common.base.Throwables;
+import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.mc.command.exception.NickelRawMCException;
 import moe.qingu.nickel.mc.command.source.McServerCommandSource;
 import moe.qingu.nickel.mc.command.source.McSuggestionBackground;
+import moe.qingu.nickel.neume.Neumes;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import net.minecraft.command.CommandException;
@@ -50,7 +52,6 @@ import moe.qingu.nickel.command.context.CommandContext;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.node.ICommandNode;
-import moe.qingu.nickel.command.node.IDocumentaryNode;
 import moe.qingu.nickel.command.branch.CommandBranch;
 import moe.qingu.nickel.mc.event.NickelCommandEvent;
 
@@ -60,8 +61,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
-
-import static moe.qingu.nickel.text.Texts.plain;
 
 /**
  * @author QiguaiAAAA
@@ -110,9 +109,13 @@ public class RunCommandNode<S extends McServerCommandSource,B extends McSuggesti
     @Nonnull
     @Override
     public CommandBranch branch() {
-        final CommandBranch branch = new CommandBranch();
-        branch.appendDocument(plain(String.format(IDocumentaryNode.REQUIRED_FORMAT, "command")));
-        return branch;
+        return new CommandBranch(Neumes.CUTOFF); //todo
+    }
+
+    @Nonnull
+    @Override
+    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+        return ClaimResult.YES;//todo
     }
 
     protected void runCommand(@Nonnull final ICommand command,

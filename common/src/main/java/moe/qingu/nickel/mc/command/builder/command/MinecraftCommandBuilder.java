@@ -28,7 +28,7 @@
 package moe.qingu.nickel.mc.command.builder.command;
 
 import moe.qingu.nickel.command.builder.StemNodeBuilder;
-import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
+import moe.qingu.nickel.command.builder.functional.SplitNodeBuilder;
 import moe.qingu.nickel.mc.command.node.MinecraftCommandNode;
 import moe.qingu.nickel.mc.command.source.McCommandSource;
 import moe.qingu.nickel.mc.command.source.McSuggestionBackground;
@@ -54,9 +54,9 @@ public abstract class MinecraftCommandBuilder<
     }
     @Nonnull
     @SuppressWarnings({"deprecation", "unchecked"})
-    public final SmartSplitNodeBuilder.Inner<S, McSuggestionBackground, SELF> smart(){
+    public final SplitNodeBuilder.Inner<S, McSuggestionBackground, SELF> smart(){
         ensureFirstChild();
-        return new SmartSplitNodeBuilder.Inner<>((SELF) this,
+        return new SplitNodeBuilder.Inner<>((SELF) this,
                 (self,smart) -> self.bakedChildNode = smart.build());
     }
 

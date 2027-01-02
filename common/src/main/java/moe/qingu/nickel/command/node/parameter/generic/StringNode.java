@@ -120,7 +120,7 @@ public final class StringNode<S,B> extends ParameterNode<String,S,B> {
 
     @Nonnull
     @Override
-    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
+    public ClaimResult recognise(@Nonnull final InputReader<? extends S> input) {
         input.skipWhitespaces();
         if(!input.canRead()) return ClaimResult.UNKNOWN;
         if(whitelist == null) return ClaimResult.YES;

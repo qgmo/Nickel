@@ -93,7 +93,7 @@ public final class BooleanNode<S,B> extends ParameterNode<Boolean,S,B> {
 
     @Nonnull
     @Override
-    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
-        return DEFAULT_CLAIMER.claim(input);
+    public ClaimResult recognise(@Nonnull final InputReader<? extends S> input) {
+        return DEFAULT_CLAIMER.judge(input);
     }
 }

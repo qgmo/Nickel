@@ -125,7 +125,7 @@
 - 中文: "智能分支节点"
   英文: "Smart Split Node"
   出处:
-  - 类: "moe.qingu.nickel.command.node.functional.SmartSplitNode"
+  - 类: "moe.qingu.nickel.command.node.functional.SplitNode"
 
 - 中文: null
   英文: null

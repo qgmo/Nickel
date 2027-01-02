@@ -27,80 +27,48 @@
 
 package moe.qingu.nickel.command.branch;
 
-import moe.qingu.nickel.text.IText;
-import moe.qingu.nickel.text.ImmutableText;
-import moe.qingu.nickel.text.builder.TextBuilder;
+import com.google.common.collect.ImmutableSet;
+import moe.qingu.nickel.neume.Neume;
+import moe.qingu.nickel.neume.Neumes;
 import moe.qingu.nickel.text.receiver.TextReceiver;
 
 import javax.annotation.Nonnull;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-
-import static moe.qingu.nickel.text.Texts.wrap;
 
 /**
  * @author QiguaiAAAA
  */
 public class SplitCommandBranch extends CommandBranch {
 
-    protected final Set<CommandBranch> branches;
-    protected final Map<CommandBranch, ImmutableText> splitLocations = new HashMap<>();
+    protected final ImmutableSet<CommandBranch> branches;
 
     public SplitCommandBranch(final @Nonnull Collection<CommandBranch> subBranches){
-        branches = new HashSet<>(Objects.requireNonNull(subBranches));
-        for(@Nonnull final CommandBranch branch:branches){
-            splitLocations.put(branch,branch.getDocuments().get(0));
-        }
+        super(calculate(subBranches));
+        branches = ImmutableSet.copyOf(Objects.requireNonNull(subBranches));
     }
 
-    public void setEndDocument(@Nonnull final IText document){
-        super.appendDocument(document);
-    }
-
-    @Override
-    public void appendDocument(@Nonnull final IText document) {
-        super.appendDocument(document);
-        for(final @Nonnull CommandBranch branch:branches){
-            branch.appendDocument(document.toImmutable());
+    @Nonnull
+    private static Neume<?> calculate(final @Nonnull Collection<CommandBranch> branches){
+        Neume<?> leaf = null;
+        for(final CommandBranch branch : branches){
+            if(leaf == null) leaf = branch.getNeume();
+            else leaf = leaf.or(branch.getNeume());
         }
+        if(leaf == null) return Neumes.MASK;
+        else return leaf;
     }
 
     @Override
-    public void finish(@Nonnull final String name) {
-        super.finish(name);
-        final TextBuilder<?> builder = wrap(this.document);
-        List<ImmutableText> subNodes = null;
-        int lengthMax = 0;
-        for(final @Nonnull CommandBranch branch:branches){
-            final List<ImmutableText> subDocument = branch.getDocuments();
-            final int splitIndex = getSplitIndexOf(branch);
-            final int splitSize = subDocument.size()-splitIndex;// 相当于从分支点开始（包含）到末尾的长度
-            lengthMax = Math.max(splitSize,lengthMax);
-            if(subNodes == null){
-                subNodes = subDocument.subList(splitIndex+1,subDocument.size());
-                continue;
-            }
-            if(subNodes.isEmpty()) break;  //这意味着一定与其他节点不存在共有节点
-            for(int i=0;i<subNodes.size();i++){
-                if(i+1<splitSize && subNodes.get(i).equals(subDocument.get(splitIndex+i+1))) continue; //相同，可以保留
-                subNodes = subNodes.subList(0,i); //不相同，或者超过该分支最大长度，截取相同部分
-            }
-        }
-        if(subNodes == null) subNodes = Collections.emptyList();
-        for(final ImmutableText text:subNodes){
-            builder.append(" ").append(text);
-        }
-        if(subNodes.size()+1 < lengthMax) builder.append(" ..."); //存在省略部分
-        for (final @Nonnull CommandBranch branch : branches) {
-            branch.finish(name);
-        }
-        this.document = builder.toImmutable();
+    public void concat(@Nonnull final Neume<?> left) {
+        super.concat(left);
+        for(final @Nonnull CommandBranch branch : branches) branch.concat(left);
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        for(final @Nonnull CommandBranch branch : branches) branch.finish();
     }
 
     @Override
@@ -109,10 +77,5 @@ public class SplitCommandBranch extends CommandBranch {
         for(final @Nonnull CommandBranch branch:branches){
             branch.print(receiver);
         }
-    }
-
-    protected int getSplitIndexOf(@Nonnull final CommandBranch branch){
-        if(!splitLocations.containsKey(branch)) throw new IllegalArgumentException();
-        return branch.getDocuments().indexOf(splitLocations.get(branch));
     }
 }

@@ -27,9 +27,8 @@
 
 package moe.qingu.nickel.command.builder.parameter;
 
-import moe.qingu.nickel.command.builder.ISmartNodeBuilder;
 import moe.qingu.nickel.command.builder.StemNodeBuilder;
-import moe.qingu.nickel.command.builder.functional.SmartSplitNodeBuilder;
+import moe.qingu.nickel.command.builder.functional.SplitNodeBuilder;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.utils.Decorator;
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
@@ -59,7 +58,7 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
         TYPE extends ParameterNode<PARA, SOURCE, BACKGROUND>,
         SELF extends ParameterNodeBuilder<SOURCE, BACKGROUND, PARA, TYPE, SELF>>
         extends StemNodeBuilder.Outer<SOURCE,BACKGROUND,TYPE, SELF>
-        implements ArgumentTypeSource<PARA>, ISmartNodeBuilder<SOURCE, BACKGROUND, TYPE> {
+        implements ArgumentTypeSource<PARA>{
 
     public static final DirectSuggestor.Static<?> USE_DEFAULT_SUGGESTOR = DirectSuggestor.of("");
     public static final ParameterNode.DefaultParser<?,Object> USE_DEFAULT_PARSER =
@@ -261,8 +260,8 @@ public abstract class ParameterNodeBuilder<SOURCE, BACKGROUND, PARA,
 
     @Nonnull
     @SuppressWarnings({"unchecked", "deprecation"})
-    public SmartSplitNodeBuilder.Inner<SOURCE,BACKGROUND,SELF> smart(){
-        return new SmartSplitNodeBuilder.Inner<>((SELF) this,
+    public SplitNodeBuilder.Inner<SOURCE,BACKGROUND,SELF> split(){
+        return new SplitNodeBuilder.Inner<>((SELF) this,
                 (self, smart) -> self.bakedChildNode = smart.build());
     }
 

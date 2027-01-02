@@ -31,13 +31,13 @@ import moe.qingu.nickel.command.claim.ClaimResult;
 import moe.qingu.nickel.command.exception.NickelException;
 import moe.qingu.nickel.command.exception.NickelPermissionException;
 import moe.qingu.nickel.command.node.ICommandNode;
+import moe.qingu.nickel.neume.Neumes;
 import moe.qingu.nickel.reader.InputReader;
 import moe.qingu.nickel.command.suggestor.Suggestion;
 import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.command.context.ExecuteContext;
 import moe.qingu.nickel.command.context.SuggestContext;
 import moe.qingu.nickel.command.node.IDocumentaryNode;
-import moe.qingu.nickel.command.node.ISmartNode;
 import moe.qingu.nickel.command.node.functional.PermitNode;
 import moe.qingu.nickel.command.branch.CommandBranch;
 
@@ -54,7 +54,7 @@ import static moe.qingu.nickel.text.Texts.translation;
  * @see LiteralsNode
  * @author QiguaiAAAA
  */
-public class LiteralNode<S,B> extends PermitNode<S,B> implements ISmartNode<S,B>, IDocumentaryNode<S,B> {
+public class LiteralNode<S,B> extends PermitNode<S,B> implements IDocumentaryNode<S,B> {
 
     protected final @Nonnull String literal;
 
@@ -106,7 +106,7 @@ public class LiteralNode<S,B> extends PermitNode<S,B> implements ISmartNode<S,B>
     @Override
     public CommandBranch branch() {
         this.currentBranch = super.branch();
-        currentBranch.appendDocument(getDocument());
+        currentBranch.concat(Neumes.literal(this.literal));
         return currentBranch;
     }
 

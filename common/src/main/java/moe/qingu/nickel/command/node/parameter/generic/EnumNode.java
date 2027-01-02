@@ -79,9 +79,7 @@ public final class EnumNode<T extends Enum<T>,S,B> extends TokenizeParameterNode
 
     @Nonnull
     @Override
-    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
-        input.skipWhitespaces();
-        if(!input.canRead()) return ClaimResult.UNKNOWN;
+    public ClaimResult recognise(@Nonnull final InputReader<? extends S> input) {
         final String token = input.readToken();
         if(input.canRead()) return maps.containsKey(token)? ClaimResult.YES : ClaimResult.NO;
         else for(final String e: maps.keySet()) if(e.startsWith(token)) return ClaimResult.MAYBE;

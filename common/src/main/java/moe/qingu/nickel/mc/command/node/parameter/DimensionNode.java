@@ -108,7 +108,7 @@ public class DimensionNode<S extends McServerCommandSource,B> extends TokenizePa
 
     @Nonnull
     @Override
-    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
-        return DEFAULT_CLAIMER.claim(input);
+    public ClaimResult recognise(@Nonnull final InputReader<? extends S> input) {
+        return DEFAULT_CLAIMER.judge(input);
     }
 }

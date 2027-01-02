@@ -121,9 +121,7 @@ public class EntitySelectorNode<S extends McServerCommandSource, B> extends Toke
 
     @Nonnull
     @Override
-    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
-        input.skipWhitespaces();
-        if(!input.canRead()) return ClaimResult.UNKNOWN;
+    public ClaimResult recognise(@Nonnull final InputReader<? extends S> input) {
         if(allowPlayerName) return ClaimResult.YES;
 
         final int cp = input.read();

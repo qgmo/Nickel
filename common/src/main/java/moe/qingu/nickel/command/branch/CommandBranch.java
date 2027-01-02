@@ -27,34 +27,33 @@
 
 package moe.qingu.nickel.command.branch;
 
-import moe.qingu.nickel.text.IText;
+import moe.qingu.nickel.neume.Neume;
 import moe.qingu.nickel.text.ImmutableText;
-import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.text.receiver.TextReceiver;
 
 import javax.annotation.Nonnull;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Objects;
-
-import static moe.qingu.nickel.text.Texts.plain;
 
 /**
  * @author QiguaiAAAA
  */
 public class CommandBranch {
 
-    protected final LinkedList<ImmutableText> documents = new LinkedList<>();
+    protected @Nonnull Neume<?> neume;
 
     protected ImmutableText document;
 
-    public void appendDocument(@Nonnull final IText document){
-        this.documents.addFirst(Objects.requireNonNull(document.toImmutable()));
+    public CommandBranch(final @Nonnull Neume<?> leaf){
+        this.neume = Objects.requireNonNull(leaf);
+    }
+
+    public void concat(@Nonnull final Neume<?> left){
+        neume = left.concat(neume);
     }
 
     @Nonnull
-    public List<ImmutableText> getDocuments(){
-        return documents;
+    public final Neume<?> getNeume() {
+        return neume;
     }
 
     @Nonnull
@@ -62,16 +61,8 @@ public class CommandBranch {
         return document;
     }
 
-    public boolean isEmpty(){
-        return documents.isEmpty();
-    }
-
-    public void finish(@Nonnull final String name){
-        final TextBuilder<?> builder = plain("/"+ Objects.requireNonNull(name));
-        for(final @Nonnull ImmutableText node:documents){
-            builder.append(" ").append(node);
-        }
-        this.document = builder.toImmutable();
+    public void finish(){
+        this.document = neume.provide().toImmutable();
     }
 
     public void print(@Nonnull final TextReceiver receiver){

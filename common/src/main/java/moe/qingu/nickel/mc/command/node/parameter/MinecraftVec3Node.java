@@ -66,8 +66,8 @@ public abstract class MinecraftVec3Node<T,S extends McCommandSource,B extends Mc
 
     @Nonnull
     @Override
-    public ClaimResult claim(@Nonnull final InputReader<? extends S> input) {
-        return DEFAULT_CLAIMER.claim(input);
+    public ClaimResult recognise(@Nonnull final InputReader<? extends S> input) {
+        return DEFAULT_CLAIMER.judge(input);
     }
 
     public final void setDoCenterBlock(final boolean doCenterBlock) {
