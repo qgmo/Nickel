@@ -27,18 +27,36 @@
 
 package moe.qingu.nickel.command.utils;
 
+import javax.annotation.Nonnull;
+
 /**
  * @author QGMoe
  */
 public enum OptionalMode {
-    REQUIRED(false),
-    OPTIONAL(true),
-    SKIPPABLE(true);
+    REQUIRED(false, "", ""),
+    OPTIONAL(true, "[", "]"),
+    SKIPPABLE(true, "[", "]?");
 
     private final boolean optional;
+    private final @Nonnull String left;
+    private final @Nonnull String right;
 
-    OptionalMode(final boolean optional) {
+    OptionalMode(final boolean optional,
+                 final @Nonnull String left,
+                 final @Nonnull String right) {
         this.optional = optional;
+        this.left = left;
+        this.right = right;
+    }
+
+    @Nonnull
+    public final String getLeft() {
+        return left;
+    }
+
+    @Nonnull
+    public final String getRight() {
+        return right;
     }
 
     public final boolean isOptional() {

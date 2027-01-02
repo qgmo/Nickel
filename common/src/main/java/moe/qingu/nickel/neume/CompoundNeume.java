@@ -28,7 +28,10 @@
 package moe.qingu.nickel.neume;
 
 import com.google.common.collect.ImmutableList;
+import moe.qingu.nickel.command.utils.OptionalMode;
 import moe.qingu.nickel.neume.mode.NeumeMode;
+import moe.qingu.nickel.text.Texts;
+import moe.qingu.nickel.text.builder.TextBuilder;
 import moe.qingu.nickel.util.Either;
 
 import javax.annotation.Nonnull;
@@ -151,6 +154,21 @@ public abstract class CompoundNeume<SELF extends CompoundNeume<SELF>> extends Ne
         public int hashCode() {
             return 1231 ^ this.neumes.hashCode();
         }
+
+        // Texts
+
+        @Nonnull
+        @Override
+        public TextBuilder<?> provide() {
+            final TextBuilder<?> text = Texts.plain("");
+            boolean in = false;
+            for(final Neume<?> child : neumes){
+                if(in) text.append(" ");
+                in = true;
+                text.append(child.provide());
+            }
+            return text;
+        }
     }
 
     public static final class Or extends CompoundNeume<Or>{
@@ -201,6 +219,26 @@ public abstract class CompoundNeume<SELF extends CompoundNeume<SELF>> extends Ne
         @Override
         public int hashCode() {
             return 1237 ^ this.neumes.hashCode();
+        }
+
+        // Text
+
+        @Nonnull
+        @Override
+        public TextBuilder<?> provide() {
+            final Neume<?> last = this.neumes.get(this.neumes.size()-1);
+            final OptionalMode optional = last == Neumes.SKIP ? OptionalMode.SKIPPABLE :
+                    last == Neumes.CLOSING ? OptionalMode.OPTIONAL : OptionalMode.REQUIRED;
+            final TextBuilder<?> text = Texts.plain(optional.getLeft());
+            boolean in = false;
+            for(int i = 0;i< neumes.size(); i++){
+                if(i == neumes.size() -1 && optional.isOptional()) break;
+                if(in) text.append("|");
+                in = true;
+                text.append(neumes.get(i).provide());
+            }
+            text.append(optional.getRight());
+            return text;
         }
     }
 }

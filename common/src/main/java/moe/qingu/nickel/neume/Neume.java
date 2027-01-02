@@ -28,13 +28,14 @@
 package moe.qingu.nickel.neume;
 
 import moe.qingu.nickel.neume.mode.NeumeMode;
+import moe.qingu.nickel.text.provider.TextProvider;
 import moe.qingu.nickel.util.Either;
 
 import javax.annotation.Nonnull;
 import javax.annotation.concurrent.ThreadSafe;
 
 @ThreadSafe
-public abstract class Neume<SELF extends Neume<SELF>> {
+public abstract class Neume<SELF extends Neume<SELF>> implements TextProvider {
 
     Neume() {}
 
