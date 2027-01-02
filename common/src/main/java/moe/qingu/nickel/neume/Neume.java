@@ -27,23 +27,35 @@
 
 package moe.qingu.nickel.neume;
 
+import moe.qingu.nickel.neume.mode.NeumeMode;
+import moe.qingu.nickel.util.Either;
+
 import javax.annotation.Nonnull;
 import javax.annotation.concurrent.ThreadSafe;
 
 @ThreadSafe
-public abstract class Neume {
+public abstract class Neume<SELF extends Neume<SELF>> {
 
     Neume() {}
 
     @Nonnull
-    public final Neume then(final @Nonnull Neume r){
+    public final CompoundNeume.Concatenation then(final @Nonnull Neume<?> r){
         return new CompoundNeume.Concatenation(this, r);
     }
 
     @Nonnull
-    public final Neume or(final @Nonnull Neume r){
+    public final CompoundNeume.Or or(final @Nonnull Neume<?> r){
         return new CompoundNeume.Or(this, r);
     }
+
+    @Nonnull
+    public abstract SELF unnest();
+
+    @Nonnull
+    public abstract Either<? extends Neume<?>, SELF,? extends Neume<?>> prune();
+
+    @Nonnull
+    public abstract NeumeForm getForm();
 
     @Nonnull
     public abstract NeumeMode getMode();

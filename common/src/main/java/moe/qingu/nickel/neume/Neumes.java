@@ -27,11 +27,39 @@
 
 package moe.qingu.nickel.neume;
 
+import moe.qingu.nickel.neume.content.LiteralNeume;
+import moe.qingu.nickel.util.Either;
+
+import javax.annotation.Nonnull;
+
 public final class Neumes {
     public static final PrimitiveNeume.Closing CLOSING = PrimitiveNeume.Closing.INSTANCE;
     public static final PrimitiveNeume.Cutoff  CUTOFF  = PrimitiveNeume.Cutoff.INSTANCE;
     public static final PrimitiveNeume.Skip    SKIP    = PrimitiveNeume.Skip.INSTANCE;
     public static final PrimitiveNeume.Mask    MASK    = PrimitiveNeume.Mask.INSTANCE;
+
+    @Nonnull
+    public static LiteralNeume literal(final @Nonnull String content){
+        return new LiteralNeume(content);
+    }
+
+    @Nonnull
+    public static <T extends Neume<T>> Either<Neume<?>, T, CompoundNeume.Or> skippable(final @Nonnull T neume){
+        if(neume.getMode().isCatchAll()) return Either.left(neume);
+        return Either.right(neume.or(SKIP));
+    }
+
+    @Nonnull
+    public static <T extends Neume<T>> Either<Neume<?>, T, CompoundNeume.Or> optional(final @Nonnull T neume){
+        if(neume.getMode().isCatchAll()) return Either.left(neume);
+        return Either.right(neume.or(CLOSING));
+    }
+
+    @Nonnull
+    public static <T extends Neume<T>> Either<Neume<?>, T, CompoundNeume.Concatenation> unskippable(final @Nonnull T neume){
+        if(neume.getMode().isTerminal()) return Either.left(neume);
+        return Either.right(neume.then(CUTOFF));
+    }
 
     private Neumes(){}
 }
