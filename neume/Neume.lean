@@ -29,6 +29,7 @@ import Neume.Terminal
 import Neume.Skippable
 import Neume.CatchAll
 import Neume.Node
+import Neume.Grounded
 import Neume.PassingNode
 import Neume.Optional
 import Neume.Power
@@ -57,6 +58,7 @@ import Neume.repeat.Unfold
 import Neume.repeat.RondoNode
 
 import Neume.mode.NeumeMode
+import Neume.mode.PassingMode
 
 import Neume.ambitus.Ambitus
 

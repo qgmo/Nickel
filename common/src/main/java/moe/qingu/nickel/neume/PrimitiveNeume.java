@@ -27,13 +27,36 @@
 
 package moe.qingu.nickel.neume;
 
+import moe.qingu.nickel.neume.mode.NeumeMode;
+import moe.qingu.nickel.util.Either;
+
 import javax.annotation.Nonnull;
 
-public abstract class PrimitiveNeume extends Neume{
+public abstract class PrimitiveNeume<SELF extends PrimitiveNeume<SELF>> extends Neume<SELF>{
 
     private PrimitiveNeume() {}
 
-    public static final class Closing extends PrimitiveNeume{
+    @Nonnull
+    @Override
+    @SuppressWarnings("unchecked")
+    public final SELF unnest() {
+        return (SELF) this;
+    }
+
+    @Nonnull
+    @Override
+    @SuppressWarnings("unchecked")
+    public final Either<SELF, SELF, SELF> prune() {
+        return Either.left((SELF) this);
+    }
+
+    @Nonnull
+    @Override
+    public final NeumeForm getForm() {
+        return NeumeForm.REDUCED;
+    }
+
+    public static final class Closing extends PrimitiveNeume<Closing>{
         static final @Nonnull Closing INSTANCE = new Closing();
 
         private Closing(){}
@@ -55,7 +78,7 @@ public abstract class PrimitiveNeume extends Neume{
         }
     }
 
-    public static final class Cutoff extends PrimitiveNeume{
+    public static final class Cutoff extends PrimitiveNeume<Cutoff>{
         static final @Nonnull Cutoff INSTANCE = new Cutoff();
 
         private Cutoff(){}
@@ -77,7 +100,7 @@ public abstract class PrimitiveNeume extends Neume{
         }
     }
 
-    public static final class Skip extends PrimitiveNeume{
+    public static final class Skip extends PrimitiveNeume<Skip>{
         static final @Nonnull Skip INSTANCE = new Skip();
 
         private Skip(){}
@@ -99,7 +122,7 @@ public abstract class PrimitiveNeume extends Neume{
         }
     }
 
-    public static final class Mask extends PrimitiveNeume{
+    public static final class Mask extends PrimitiveNeume<Mask>{
         static final @Nonnull Mask INSTANCE = new Mask();
 
         private Mask(){}

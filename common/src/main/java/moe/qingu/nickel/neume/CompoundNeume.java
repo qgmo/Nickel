@@ -28,26 +28,113 @@
 package moe.qingu.nickel.neume;
 
 import com.google.common.collect.ImmutableList;
+import moe.qingu.nickel.neume.mode.NeumeMode;
+import moe.qingu.nickel.util.Either;
 
 import javax.annotation.Nonnull;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 复合谱
  */
-public abstract class CompoundNeume extends Neume{
-    final @Nonnull ImmutableList<Neume> neumes;
+public abstract class CompoundNeume<SELF extends CompoundNeume<SELF>> extends Neume<SELF>{
+    final @Nonnull ImmutableList<Neume<?>> neumes;
+    final @Nonnull NeumeForm form;
 
-    private CompoundNeume (final @Nonnull Neume l, final @Nonnull Neume r) {
+    private CompoundNeume (final @Nonnull Neume<?> l, final @Nonnull Neume<?> r) {
         neumes = ImmutableList.of(l , r);
+        final boolean leftRaw = l.getClass() == this.getClass() || l.getForm() == NeumeForm.RAW;
+        final boolean rightRaw = r.getClass() == this.getClass() || r.getForm() == NeumeForm.RAW;
+        this.form = leftRaw || rightRaw? NeumeForm.RAW : NeumeForm.UNNESTED;
     }
 
-    public static final class Concatenation extends CompoundNeume{
+    private CompoundNeume (final @Nonnull List<Neume<?>> neumes, final @Nonnull NeumeForm form){
+        this.neumes = ImmutableList.copyOf(neumes);
+        this.form = form;
+    }
+
+    @Nonnull
+    @Override
+    @SuppressWarnings("unchecked")
+    public final SELF unnest(){
+        if(form.ordinal() >= NeumeForm.UNNESTED.ordinal()) return (SELF) this;
+        final @Nonnull ArrayList<Neume<?>> list = new ArrayList<>();
+        final Class<? extends CompoundNeume<?>> self = (Class<? extends CompoundNeume<?>>) this.getClass();
+        for(final Neume<?> n : neumes){
+            final Neume<?> unnested = n.unnest();
+            if(self == unnested.getClass()) list.addAll(((SELF) unnested).neumes);
+            else list.add(unnested);
+        }
+        return construct(list, NeumeForm.UNNESTED);
+    }
+
+    @Nonnull
+    @Override
+    @SuppressWarnings("unchecked")
+    public final Either<Neume<?>, SELF, ? extends Neume<?>> prune() {
+        if(form.ordinal() >= NeumeForm.PRUNED.ordinal()) return Either.left((SELF) this);
+        final @Nonnull ArrayList<Neume<?>> list = new ArrayList<>();
+        final Class<? extends CompoundNeume<?>> self = (Class<? extends CompoundNeume<?>>) this.getClass();
+        for(final Neume<?> n : neumes){
+            final Neume<?> pruned = n.prune().get();
+            if(pruned == getIdentity()) continue;
+            if(self == pruned.getClass()) list.addAll(((SELF) pruned).neumes);
+            else list.add(pruned);
+            if(isLeftZero(pruned)) break;
+        }
+        if(list.isEmpty()) return Either.right(getIdentity());
+        if(list.size() == 1) return Either.right(list.get(0));
+        return Either.left(construct(list, NeumeForm.PRUNED));
+    }
+
+    @Nonnull
+    @Override
+    public final NeumeForm getForm() {
+        return form;
+    }
+
+    @Nonnull
+    abstract SELF construct(final @Nonnull List<Neume<?>> list, final @Nonnull NeumeForm form);
+
+    @Nonnull
+    public abstract PrimitiveNeume<?> getIdentity();
+
+    public abstract boolean isLeftZero(final @Nonnull Neume<?> neume);
+
+    public static final class Concatenation extends CompoundNeume<Concatenation>{
         final @Nonnull NeumeMode mode;
 
-        Concatenation(@Nonnull final Neume l, @Nonnull final Neume r) {
+        Concatenation(@Nonnull final Neume<?> l, @Nonnull final Neume<?> r) {
             super(l, r);
             mode = l.getMode().then(r.getMode());
         }
+
+        private Concatenation(@Nonnull final List<Neume<?>> neumes,
+                              @Nonnull final NeumeForm form,
+                              @Nonnull final NeumeMode mode){
+            super(neumes, form);
+            this.mode = mode;
+        }
+
+        @Nonnull
+        @Override
+        Concatenation construct(@Nonnull final List<Neume<?>> list, @Nonnull final NeumeForm form) {
+            return new Concatenation(list, form, this.mode);
+        }
+
+        @Nonnull
+        @Override
+        public PrimitiveNeume.Skip getIdentity() {
+            return Neumes.SKIP;
+        }
+
+        @Override
+        public boolean isLeftZero(@Nonnull final Neume<?> neume) {
+            return neume.getMode().isTerminal();
+        }
+
+        // Neumes
 
         @Nonnull
         @Override
@@ -57,7 +144,7 @@ public abstract class CompoundNeume extends Neume{
 
         @Override
         public boolean equals(@Nonnull final Object obj) {
-            return obj instanceof CompoundNeume && this.neumes.equals(((CompoundNeume) obj).neumes);
+            return obj instanceof Concatenation && this.neumes.equals(((Concatenation) obj).neumes);
         }
 
         @Override
@@ -66,13 +153,39 @@ public abstract class CompoundNeume extends Neume{
         }
     }
 
-    public static final class Or extends CompoundNeume{
+    public static final class Or extends CompoundNeume<Or>{
         final @Nonnull NeumeMode mode;
 
-        Or(@Nonnull final Neume l, @Nonnull final Neume r) {
+        Or(@Nonnull final Neume<?> l, @Nonnull final Neume<?> r) {
             super(l, r);
             mode = l.getMode().or(r.getMode());
         }
+
+        private Or(@Nonnull final List<Neume<?>> neumes,
+                   @Nonnull final NeumeForm form,
+                   @Nonnull final NeumeMode mode){
+            super(neumes, form);
+            this.mode = mode;
+        }
+
+        @Nonnull
+        @Override
+        Or construct(@Nonnull final List<Neume<?>> list, @Nonnull final NeumeForm form) {
+            return new Or(list, form, this.mode);
+        }
+
+        @Nonnull
+        @Override
+        public PrimitiveNeume.Mask getIdentity() {
+            return Neumes.MASK;
+        }
+
+        @Override
+        public boolean isLeftZero(@Nonnull final Neume<?> neume) {
+            return neume.getMode().isCatchAll();
+        }
+
+        // Neumes
 
         @Nonnull
         @Override

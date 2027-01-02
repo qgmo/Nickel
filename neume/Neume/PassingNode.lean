@@ -24,7 +24,7 @@
 -/
 
 
-import Neume.Skippable
+import Neume.Grounded
 import Neume.operator.Duality
 open Neumatic
 open Neume.Operator.Duality
@@ -121,6 +121,22 @@ theorem passing_node_criterion (a : Neume) : PassingNode a ↔
     exact And.intro known.left (And.intro known.right.left (And.intro known.right.right.left res))
   )
   exact Iff.intro can_to can_back
+
+/-- 经过节点有源判定律 -/
+theorem passing_grounded_criterion (a : Neume) (passing : PassingNode a) : Grounded a ↔ Unskippable a := (
+  have can_to : Grounded a -> Unskippable a := fun grounded => match (grounded_criterion a).mp grounded with
+    |Or.inl unskip => unskip
+    |Or.inr ⟨X, knownX⟩ => match passing.right.right.right X <> knownX.right with
+      |Or.inl is_mask => (
+        have is_skip : a = <> := by rw [knownX.right, is_mask, bypass_law]
+        absurd is_skip passing.left
+      )
+      |Or.inr is_a => (by
+        rw [is_a.symm]
+        exact knownX.left
+      )
+  Iff.intro can_to (Grounded.unskippable a)
+)
 
 -- 纯经过节点
 
