@@ -29,6 +29,7 @@ package moe.qingu.nickel.neume.content;
 
 import moe.qingu.nickel.command.node.parameter.ParameterNode;
 import moe.qingu.nickel.neume.ContentNeume;
+import moe.qingu.nickel.text.builder.TextBuilder;
 
 import javax.annotation.Nonnull;
 
@@ -48,5 +49,11 @@ public final class ParameterNeume extends ContentNeume<ParameterNeume> { //todo
     @Override
     public int hashCode() {
         return node.hashCode();
+    }
+
+    @Nonnull
+    @Override
+    public TextBuilder<?> provide() {
+        return node.getDocument();
     }
 }

@@ -28,6 +28,8 @@
 package moe.qingu.nickel.neume.content;
 
 import moe.qingu.nickel.neume.ContentNeume;
+import moe.qingu.nickel.text.Texts;
+import moe.qingu.nickel.text.builder.TextBuilder;
 
 import javax.annotation.Nonnull;
 
@@ -57,5 +59,11 @@ public final class LiteralNeume extends ContentNeume<LiteralNeume> {
     @Override
     public int hashCode() {
         return literal.hashCode();
+    }
+
+    @Nonnull
+    @Override
+    public TextBuilder<?> provide() {
+        return Texts.plain(literal);
     }
 }

@@ -58,7 +58,7 @@ public final class Neumes {
     @Nonnull
     public static <T extends Neume<T>> Either<Neume<?>, T, CompoundNeume.Concatenation> unskippable(final @Nonnull T neume){
         if(neume.getMode().isTerminal()) return Either.left(neume);
-        return Either.right(neume.then(CUTOFF));
+        return Either.right(neume.then(MASK));
     }
 
     private Neumes(){}

@@ -28,6 +28,8 @@
 package moe.qingu.nickel.neume;
 
 import moe.qingu.nickel.neume.mode.NeumeMode;
+import moe.qingu.nickel.text.PlainText;
+import moe.qingu.nickel.text.Texts;
 import moe.qingu.nickel.util.Either;
 
 import javax.annotation.Nonnull;
@@ -57,6 +59,7 @@ public abstract class PrimitiveNeume<SELF extends PrimitiveNeume<SELF>> extends 
     }
 
     public static final class Closing extends PrimitiveNeume<Closing>{
+        public static final @Nonnull PlainText TEXT = Texts.plain("$").toImmutable();
         static final @Nonnull Closing INSTANCE = new Closing();
 
         private Closing(){}
@@ -76,9 +79,16 @@ public abstract class PrimitiveNeume<SELF extends PrimitiveNeume<SELF>> extends 
         public int hashCode() {
             return 298758959;
         }
+
+        @Nonnull
+        @Override
+        public PlainText provide() {
+            return TEXT;
+        }
     }
 
     public static final class Cutoff extends PrimitiveNeume<Cutoff>{
+        public static final @Nonnull PlainText TEXT = Texts.plain("!").toImmutable();
         static final @Nonnull Cutoff INSTANCE = new Cutoff();
 
         private Cutoff(){}
@@ -98,9 +108,16 @@ public abstract class PrimitiveNeume<SELF extends PrimitiveNeume<SELF>> extends 
         public int hashCode() {
             return -379432365;
         }
+
+        @Nonnull
+        @Override
+        public PlainText provide() {
+            return TEXT;
+        }
     }
 
     public static final class Skip extends PrimitiveNeume<Skip>{
+        public static final @Nonnull PlainText TEXT = Texts.plain("<>").toImmutable();
         static final @Nonnull Skip INSTANCE = new Skip();
 
         private Skip(){}
@@ -120,9 +137,16 @@ public abstract class PrimitiveNeume<SELF extends PrimitiveNeume<SELF>> extends 
         public int hashCode() {
             return 1419761284;
         }
+
+        @Nonnull
+        @Override
+        public PlainText provide() {
+            return TEXT;
+        }
     }
 
     public static final class Mask extends PrimitiveNeume<Mask>{
+        public static final @Nonnull PlainText TEXT = Texts.plain("#").toImmutable();
         static final @Nonnull Mask INSTANCE = new Mask();
 
         private Mask(){}
@@ -141,6 +165,12 @@ public abstract class PrimitiveNeume<SELF extends PrimitiveNeume<SELF>> extends 
         @Override
         public int hashCode() {
             return 49102933;
+        }
+
+        @Nonnull
+        @Override
+        public PlainText provide() {
+            return TEXT;
         }
     }
 }
