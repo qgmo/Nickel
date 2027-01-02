@@ -46,9 +46,9 @@ import javax.annotation.Nonnull;
 public final class TestInputReaderBoundary {
     private static final double EPSILON_DOUBLE = 1e-9;
 
-    private static @Nonnull InputReader withContext(final @Nonnull String input){
-        final @Nonnull InputReader reader = new InputReader(input);
-        new ExecuteContext(reader,new Object());//构造器自动 input.setContext(this)
+    private static @Nonnull InputReader<Object> withContext(final @Nonnull String input){
+        final @Nonnull InputReader<Object> reader = new InputReader<>(input);
+        new ExecuteContext<>(reader,new Object());//构造器自动 input.setContext(this)
         return reader;
     }
 
@@ -64,9 +64,9 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void subReaderIndependentCursorTest(){
-        final @Nonnull InputReader parent = new InputReader("abc def");
+        final @Nonnull InputReader<Object> parent = new InputReader<>("abc def");
         Assertions.assertEquals('a',parent.read());//父先前进到 1
-        final @Nonnull InputReader child = new InputReader(parent.getSubInput(4));//"def"
+        final @Nonnull InputReader<Object> child = new InputReader<>(parent.getSubInput(4));//"def"
         Assertions.assertEquals(0,child.getCursor());//子从 0 开始，不继承父游标
         Assertions.assertEquals('d',child.read());
         Assertions.assertEquals(1,parent.getCursor());//子读取不动父
@@ -82,9 +82,9 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void subReaderOfSubReaderTest(){
-        final @Nonnull InputReader base = new InputReader("one two three");
-        final @Nonnull InputReader child = new InputReader(base.getSubInput(4));//"two three"
-        final @Nonnull InputReader grand = new InputReader(child.getSubInput(4));//"three"
+        final @Nonnull InputReader<Object> base = new InputReader<>("one two three");
+        final @Nonnull InputReader<Object> child = new InputReader<>(base.getSubInput(4));//"two three"
+        final @Nonnull InputReader<Object> grand = new InputReader<>(child.getSubInput(4));//"three"
         Assertions.assertEquals("three",grand.readToken());
         Assertions.assertEquals(0,child.getCursor());//孙读取不动子
         Assertions.assertEquals(0,base.getCursor());//也不动祖
@@ -99,8 +99,8 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void subReaderContextIndependenceTest(){
-        final @Nonnull InputReader parent = withContext("\"x");
-        final @Nonnull InputReader child = new InputReader(parent.getSubInput(0));
+        final @Nonnull InputReader<Object> parent = withContext("\"x");
+        final @Nonnull InputReader<Object> child = new InputReader<>(parent.getSubInput(0));
         Assertions.assertThrows(NickelException.class,parent::readString);//父有 context，正常 panic
         Assertions.assertThrows(NickelException.class,child::readString);//子无 context，走无上下文保护
     }
@@ -111,14 +111,14 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void subReaderCodepointRangeTest(){
-        final @Nonnull InputReader reader = new InputReader("a😀b天");
-        final @Nonnull InputReader child = new InputReader(reader.getSubInput(1,3));//"😀b"
+        final @Nonnull InputReader<Object> reader = new InputReader<>("a😀b天");
+        final @Nonnull InputReader<Object> child = new InputReader<>(reader.getSubInput(1,3));//"😀b"
         Assertions.assertEquals(2,child.getLength());
         Assertions.assertEquals(0x1F600,child.read());
         Assertions.assertEquals('b',child.read());
         Assertions.assertFalse(child.canRead());
         Assertions.assertEquals(0,reader.getCursor());//派生不消费父输入
-        final @Nonnull InputReader full = new InputReader(reader.getSubInput(0));
+        final @Nonnull InputReader<Object> full = new InputReader<>(reader.getSubInput(0));
         Assertions.assertEquals(reader.getInput(),full.getInput());//全区间派生等于原文
         Assertions.assertEquals(reader.getLength(),full.getLength());
     }
@@ -135,7 +135,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void readStringUnclosedCursorTest(){
-        final @Nonnull InputReader reader = withContext("\"abc");
+        final @Nonnull InputReader<Object> reader = withContext("\"abc");
         Assertions.assertThrows(NickelException.class,reader::readString);
         Assertions.assertEquals(reader.getLength(),reader.getCursor());//停在 EOF
     }
@@ -146,7 +146,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void readStringTruncatedEscapeCursorTest(){
-        final @Nonnull InputReader reader = withContext("\"a\\");
+        final @Nonnull InputReader<Object> reader = withContext("\"a\\");
         Assertions.assertThrows(NickelException.class,reader::readString);
         Assertions.assertEquals(3,reader.getCursor());//引号、a、反斜杠均已消费
     }
@@ -157,7 +157,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void readEscapeTruncatedHexCursorTest(){
-        final @Nonnull InputReader reader = withContext("x4");
+        final @Nonnull InputReader<Object> reader = withContext("x4");
         Assertions.assertThrows(NickelException.class,reader::readEscape);
         Assertions.assertEquals(1,reader.getCursor());//'x' 已消费，'4' 未动
     }
@@ -168,7 +168,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void readIntFixedInvalidDigitCursorTest(){
-        final @Nonnull InputReader reader = withContext("4G");
+        final @Nonnull InputReader<Object> reader = withContext("4G");
         Assertions.assertThrows(NickelException.class,() -> reader.readInt(2,4));
         Assertions.assertEquals(2,reader.getCursor());//非法位 'G' 也被消费
     }
@@ -179,7 +179,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void readBooleanFailureCursorTest(){
-        final @Nonnull InputReader reader = withContext("yes tail");
+        final @Nonnull InputReader<Object> reader = withContext("yes tail");
         Assertions.assertThrows(NickelException.class,reader::readBoolean);
         Assertions.assertEquals(3,reader.getCursor());//"yes" 已整体消费
         Assertions.assertEquals("tail",reader.readToken());//后续读取仍连贯
@@ -191,7 +191,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void readUnicodeNameUnclosedCursorTest(){
-        final @Nonnull InputReader reader = withContext("{ABC");
+        final @Nonnull InputReader<Object> reader = withContext("{ABC");
         Assertions.assertThrows(NickelException.class,reader::readUnicodeName);
         Assertions.assertEquals(4,reader.getCursor());//'{' 与名字字符均已消费
     }
@@ -202,7 +202,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void readEscapeOctalFallbackFailureCursorTest(){
-        final @Nonnull InputReader reader = withContext("q12");
+        final @Nonnull InputReader<Object> reader = withContext("q12");
         Assertions.assertThrows(NickelException.class,reader::readEscape);
         Assertions.assertEquals(1,reader.getCursor());//read 'q' → unread → readInt 再 read 'q' 后 panic
     }
@@ -213,7 +213,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void readIntFailureRecoveryTest() throws Exception {
-        final @Nonnull InputReader reader = withContext("1.5 x");
+        final @Nonnull InputReader<Object> reader = withContext("1.5 x");
         Assertions.assertThrows(NickelException.class,reader::readInt);
         Assertions.assertEquals(0,reader.getCursor());//回滚到起点
         Assertions.assertEquals(1.5,reader.readDouble(),EPSILON_DOUBLE);//换 readDouble 成功
@@ -227,10 +227,10 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void scanStringSignalCursorTest(){
-        final @Nonnull InputReader unclosed = new InputReader("\"ab");
+        final @Nonnull InputReader<Object> unclosed = new InputReader<>("\"ab");
         Assertions.assertThrows(NickelScanEOFSignal.class,unclosed::scanString);
         Assertions.assertEquals(unclosed.getLength(),unclosed.getCursor());
-        final @Nonnull InputReader truncated = new InputReader("\"a\\");
+        final @Nonnull InputReader<Object> truncated = new InputReader<>("\"a\\");
         Assertions.assertThrows(NickelScanEOFSignal.class,truncated::scanString);
         Assertions.assertEquals(truncated.getLength(),truncated.getCursor());
     }
@@ -247,7 +247,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void setCursorForwardCoherenceTest(){
-        final @Nonnull InputReader reader = new InputReader("abcdef");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abcdef");
         reader.setCursor(4);
         Assertions.assertEquals('e',reader.peek());
         Assertions.assertEquals('e',reader.read());
@@ -265,7 +265,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void setCursorReplayReadTest(){
-        final @Nonnull InputReader reader = new InputReader("abc");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc");
         Assertions.assertEquals("abc",reader.readRemaining());
         Assertions.assertFalse(reader.canRead());
         reader.setCursor(0);
@@ -281,7 +281,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void unreadToZeroThenUnreadTest(){
-        final @Nonnull InputReader reader = new InputReader("ab");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("ab");
         reader.read();
         reader.read();
         reader.unread();
@@ -301,7 +301,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void setCursorToEndThenUnreadTest(){
-        final @Nonnull InputReader reader = new InputReader("abc");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc");
         reader.setCursor(reader.getLength());
         Assertions.assertFalse(reader.canRead());
         reader.unread();
@@ -322,13 +322,13 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void skipContentsBoundaryTest(){
-        final @Nonnull InputReader empty = new InputReader("");
+        final @Nonnull InputReader<Object> empty = new InputReader<>("");
         empty.skipContents();
         Assertions.assertEquals(0,empty.getCursor());
-        final @Nonnull InputReader blank = new InputReader("   ");
+        final @Nonnull InputReader<Object> blank = new InputReader<>("   ");
         blank.skipContents();//起点即空白，不动
         Assertions.assertEquals(0,blank.getCursor());
-        final @Nonnull InputReader mixed = new InputReader("  ab");
+        final @Nonnull InputReader<Object> mixed = new InputReader<>("  ab");
         mixed.skipContents();
         Assertions.assertEquals(0,mixed.getCursor());
         mixed.skipWhitespaces();
@@ -345,7 +345,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void alternatingSkipWalkTest(){
-        final @Nonnull InputReader reader = new InputReader("a bb  ccc ");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("a bb  ccc ");
         reader.skipContents();
         Assertions.assertEquals(1,reader.getCursor());
         reader.skipWhitespaces();
@@ -373,7 +373,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void canReadOverflowTest(){
-        final @Nonnull InputReader reader = new InputReader("abc");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc");
         Assertions.assertFalse(reader.canRead(Integer.MAX_VALUE));//cursor=0：cursor+MAX 不溢出，正确 false
         Assertions.assertFalse(reader.canRead(100));//普通大 n 正确返回 false
         reader.read();
@@ -389,12 +389,12 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void canReadNegativeLenTest(){
-        final @Nonnull InputReader reader = new InputReader("a");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("a");
         Assertions.assertThrows(IllegalArgumentException.class,() -> reader.canRead(-1));
         reader.read();
         Assertions.assertFalse(reader.canRead());
         Assertions.assertThrows(IllegalArgumentException.class,() -> reader.canRead(-1));//EOF 处同样校验
-        Assertions.assertThrows(IllegalArgumentException.class,() -> new InputReader("").canRead(-5));//空输入同样
+        Assertions.assertThrows(IllegalArgumentException.class,() -> new InputReader<>("").canRead(-5));//空输入同样
     }
 
     /**
@@ -403,7 +403,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void canReadAfterSetCursorBoundaryTest(){
-        final @Nonnull InputReader reader = new InputReader("abcde");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abcde");
         reader.setCursor(2);
         Assertions.assertTrue(reader.canRead(3));//剩余恰好 3
         Assertions.assertFalse(reader.canRead(4));
@@ -424,7 +424,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void mixedSequenceScriptTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("cmd 42 \"a b\" 天圆 -3.5 true  tail rest");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("cmd 42 \"a b\" 天圆 -3.5 true  tail rest");
         Assertions.assertEquals(36,reader.getLength());
         Assertions.assertEquals("cmd",reader.readToken());
         Assertions.assertEquals(3,reader.getCursor());
@@ -454,7 +454,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void mixedSequenceReplayTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("foo 42 \"x\"");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("foo 42 \"x\"");
         Assertions.assertEquals("foo",reader.readToken());
         final int mark = reader.getCursor();
         Assertions.assertEquals(42,reader.readInt());
@@ -472,7 +472,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void mixedSequenceSurrogateTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("😀 12 \"x\\u5929\" 😀end");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("😀 12 \"x\\u5929\" 😀end");
         Assertions.assertEquals(19,reader.getLength());
         Assertions.assertEquals(0x1F600,reader.read());
         Assertions.assertEquals(1,reader.getCursor());
@@ -497,7 +497,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void emptyReaderNonThrowingSweepTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("");
         Assertions.assertEquals("",reader.readToken());
         Assertions.assertEquals("",reader.readString());//无引号退化为 readToken
         reader.scanString();//退化为 skipContents，无操作
@@ -519,7 +519,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void emptyReaderFailureCursorSweepTest(){
-        final @Nonnull InputReader reader = withContext("");
+        final @Nonnull InputReader<Object> reader = withContext("");
         Assertions.assertThrows(NickelException.class,reader::readBoolean);
         Assertions.assertEquals(0,reader.getCursor());
         Assertions.assertThrows(NickelException.class,reader::readInt);
@@ -542,7 +542,7 @@ public final class TestInputReaderBoundary {
      */
     @Test
     public void emptyReaderScanSignalSweepTest(){
-        final @Nonnull InputReader reader = new InputReader("");//信号路径不依赖 context
+        final @Nonnull InputReader<Object> reader = new InputReader<>("");//信号路径不依赖 context
         Assertions.assertSame(
                 NickelScanEOFSignal.INSTANCE,
                 Assertions.assertThrows(NickelScanEOFSignal.class,() -> reader.scanInt(1,4))

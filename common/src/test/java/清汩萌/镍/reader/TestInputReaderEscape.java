@@ -49,9 +49,9 @@ import java.util.stream.Stream;
  */
 public final class TestInputReaderEscape {
 
-    private static @Nonnull InputReader withContext(final @Nonnull String input){
-        final @Nonnull InputReader reader = new InputReader(input);
-        new ExecuteContext(reader,new Object());//构造器自动 input.setContext(this)
+    private static @Nonnull InputReader<Object> withContext(final @Nonnull String input){
+        final @Nonnull InputReader<Object> reader = new InputReader<>(input);
+        new ExecuteContext<>(reader,new Object());//构造器自动 input.setContext(this)
         return reader;
     }
 
@@ -80,7 +80,7 @@ public final class TestInputReaderEscape {
     @ParameterizedTest
     @MethodSource("pullDataForSimpleEscape")
     public void readEscapeSimpleTest(final @Nonnull String body,final int expected) throws Exception {
-        final @Nonnull InputReader reader = new InputReader(body);
+        final @Nonnull InputReader<Object> reader = new InputReader<>(body);
         Assertions.assertEquals(expected,reader.readEscape());
         Assertions.assertEquals(1,reader.getCursor());//单字符转义只消费一位
     }
@@ -104,7 +104,7 @@ public final class TestInputReaderEscape {
     @ParameterizedTest
     @MethodSource("pullDataForHexEscape")
     public void readEscapeHexTest(final @Nonnull String body,final int expected) throws Exception {
-        final @Nonnull InputReader reader = new InputReader(body);
+        final @Nonnull InputReader<Object> reader = new InputReader<>(body);
         final int cp = reader.readEscape();
         镍测试._镍日志_.info("readEscapeHexTest body=[{}] cp={}",body,cp);
         Assertions.assertEquals(expected,cp);
@@ -126,7 +126,7 @@ public final class TestInputReaderEscape {
     @ParameterizedTest
     @MethodSource("pullDataForOctalEscape")
     public void readEscapeOctalTest(final @Nonnull String body,final int expected) throws Exception {
-        final @Nonnull InputReader reader = new InputReader(body);
+        final @Nonnull InputReader<Object> reader = new InputReader<>(body);
         Assertions.assertEquals(expected,reader.readEscape());
         Assertions.assertEquals(3,reader.getCursor());
     }
@@ -137,7 +137,7 @@ public final class TestInputReaderEscape {
      */
     @Test
     public void readEscapeZeroTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("012");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("012");
         Assertions.assertEquals(0x0A,reader.readEscape());//八进制 012 = 10
         Assertions.assertEquals(3,reader.getCursor());
         Assertions.assertFalse(reader.canRead());
@@ -150,10 +150,10 @@ public final class TestInputReaderEscape {
      */
     @Test
     public void scanEscapeZeroConsistencyTest() throws Exception {
-        final @Nonnull InputReader scanner = new InputReader("012");
+        final @Nonnull InputReader<Object> scanner = new InputReader<>("012");
         Assertions.assertEquals(0x0A,scanner.scanEscape());
         Assertions.assertEquals(3,scanner.getCursor());//与 readEscape 消费长度一致
-        Assertions.assertThrows(NickelScanEOFSignal.class,() -> new InputReader("0").scanEscape());//截断发信号
+        Assertions.assertThrows(NickelScanEOFSignal.class,() -> new InputReader<>("0").scanEscape());//截断发信号
     }
 
     /**
@@ -162,7 +162,7 @@ public final class TestInputReaderEscape {
      */
     @Test
     public void isValidUnicodeNameCPTest(){
-        final @Nonnull InputReader reader = new InputReader("");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("");
         Assertions.assertTrue(reader.isValidUnicodeNameCP('A'));
         Assertions.assertTrue(reader.isValidUnicodeNameCP('z'));
         Assertions.assertTrue(reader.isValidUnicodeNameCP('0'));
@@ -195,7 +195,7 @@ public final class TestInputReaderEscape {
     @ParameterizedTest
     @MethodSource("pullDataForEscapeError")
     public void readEscapeErrorTest(final @Nonnull String body){
-        final @Nonnull InputReader reader = withContext(body);
+        final @Nonnull InputReader<Object> reader = withContext(body);
         Assertions.assertThrows(NickelException.class,reader::readEscape,"body: "+body);
     }
 
@@ -205,7 +205,7 @@ public final class TestInputReaderEscape {
      */
     @Test
     public void readEscapeEmptyUnicodeNameTest(){
-        final @Nonnull InputReader reader = withContext("N{}");
+        final @Nonnull InputReader<Object> reader = withContext("N{}");
         Assertions.assertThrows(Exception.class,reader::readEscape);
     }
 
@@ -227,7 +227,7 @@ public final class TestInputReaderEscape {
     @ParameterizedTest
     @MethodSource("pullDataForScanEscapeEOF")
     public void scanEscapeEOFSignalTest(final @Nonnull String body){
-        final @Nonnull InputReader reader = new InputReader(body);//无需 context
+        final @Nonnull InputReader<Object> reader = new InputReader<>(body);//无需 context
         Assertions.assertSame(
                 NickelScanEOFSignal.INSTANCE,
                 Assertions.assertThrows(NickelScanEOFSignal.class,reader::scanEscape)
@@ -240,8 +240,8 @@ public final class TestInputReaderEscape {
      */
     @Test
     public void scanEscapeReturnsValueTest() throws Exception {
-        Assertions.assertEquals('\n',new InputReader("n").scanEscape());
-        Assertions.assertEquals(0x41,new InputReader("x41").scanEscape());
+        Assertions.assertEquals('\n',new InputReader<>("n").scanEscape());
+        Assertions.assertEquals(0x41,new InputReader<>("x41").scanEscape());
     }
 
     /**
@@ -250,7 +250,7 @@ public final class TestInputReaderEscape {
      */
     @Test
     public void scanEscapeSyntaxErrorStillPanicsTest(){
-        final @Nonnull InputReader reader = withContext("xZ1");
+        final @Nonnull InputReader<Object> reader = withContext("xZ1");
         Assertions.assertThrows(NickelException.class,reader::scanEscape);
     }
 
@@ -260,12 +260,12 @@ public final class TestInputReaderEscape {
      */
     @Test
     public void readIntFixedTest() throws Exception {
-        final @Nonnull InputReader hex = new InputReader("4F");
+        final @Nonnull InputReader<Object> hex = new InputReader<>("4F");
         Assertions.assertEquals(0x4F,hex.readInt(2,4));
         Assertions.assertEquals(2,hex.getCursor());
-        Assertions.assertEquals(0x5929,new InputReader("5929").readInt(4,4));
-        Assertions.assertEquals(511,new InputReader("777").readInt(3,3));
-        final @Nonnull InputReader tail = new InputReader("41xyz");
+        Assertions.assertEquals(0x5929,new InputReader<>("5929").readInt(4,4));
+        Assertions.assertEquals(511,new InputReader<>("777").readInt(3,3));
+        final @Nonnull InputReader<Object> tail = new InputReader<>("41xyz");
         Assertions.assertEquals(0x41,tail.readInt(2,4));
         Assertions.assertEquals('x',tail.peek());//不多消费
     }
@@ -292,10 +292,10 @@ public final class TestInputReaderEscape {
      */
     @Test
     public void scanIntTest() throws Exception {
-        Assertions.assertEquals(0x4F,new InputReader("4F").scanInt(2,4));
+        Assertions.assertEquals(0x4F,new InputReader<>("4F").scanInt(2,4));
         Assertions.assertSame(
                 NickelScanEOFSignal.INSTANCE,
-                Assertions.assertThrows(NickelScanEOFSignal.class,() -> new InputReader("4").scanInt(2,4))
+                Assertions.assertThrows(NickelScanEOFSignal.class,() -> new InputReader<>("4").scanInt(2,4))
         );
     }
 
@@ -305,7 +305,7 @@ public final class TestInputReaderEscape {
      */
     @Test
     public void escapesViaReadStringTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("\"\\u5929\\x41\\n\\101\"");//\N{NAME} 段因测试环境缺 ICU 数据未纳入
+        final @Nonnull InputReader<Object> reader = new InputReader<>("\"\\u5929\\x41\\n\\101\"");//\N{NAME} 段因测试环境缺 ICU 数据未纳入
         Assertions.assertEquals("天A\nA",reader.readString());
         Assertions.assertFalse(reader.canRead());
     }

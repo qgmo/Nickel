@@ -98,7 +98,7 @@ public final class TestSNBTScanner {
      * 按用例的 mode 选择扫描入口（compound=scanNBTFromInput，single=scanSingleNBTFromInput）
      */
     private static void scan(final @Nonnull SNBTTestSupport.SNBTCase data) throws NickelException, NickelScanEOFSignal {
-        final InputReader input = SNBTTestSupport.newInput(data.input);
+        final InputReader<Object> input = SNBTTestSupport.newInput(data.input);
         if("single".equals(data.mode)) SNBTScanner.scanSingleNBTFromInput(input);
         else SNBTScanner.scanNBTFromInput(input);
     }

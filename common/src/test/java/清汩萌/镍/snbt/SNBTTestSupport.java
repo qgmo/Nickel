@@ -78,9 +78,9 @@ public final class SNBTTestSupport {
      * 为给定原文构造 InputReader，并挂上无命令分支的 CommandContext（panic 时抛 NickelRuntimeException）
      */
     @Nonnull
-    public static InputReader newInput(final @Nonnull String raw){
-        final InputReader reader = new InputReader(raw);
-        new ExecuteContext(reader,new Object()); //构造器内部会把自身 set 给 reader
+    public static InputReader<Object> newInput(final @Nonnull String raw){
+        final InputReader<Object> reader = new InputReader<>(raw);
+        new ExecuteContext<>(reader,new Object()); //构造器内部会把自身 set 给 reader
         return reader;
     }
 

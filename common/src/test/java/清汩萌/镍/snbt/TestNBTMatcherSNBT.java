@@ -74,9 +74,9 @@ public final class TestNBTMatcherSNBT extends 镍测试 {
      * 为原文构造 InputReader 并挂上无分支的 CommandContext（panic 路径依赖 context）
      */
     @Nonnull
-    private static InputReader newInput(final @Nonnull String raw){
-        final @Nonnull InputReader reader = new InputReader(raw);
-        new ExecuteContext(reader,new Object()); //构造器内部会把自身挂到 reader 上
+    private static InputReader<Object> newInput(final @Nonnull String raw){
+        final @Nonnull InputReader<Object> reader = new InputReader<>(raw);
+        new ExecuteContext<>(reader,new Object()); //构造器内部会把自身挂到 reader 上
         return reader;
     }
 

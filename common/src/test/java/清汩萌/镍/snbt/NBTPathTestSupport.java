@@ -68,9 +68,9 @@ public final class NBTPathTestSupport {
      * 构造带 CommandContext 的 InputReader（带 context 才有组件化报错，供翻译键断言使用）
      */
     @Nonnull
-    public static InputReader readerOf(final @Nonnull String raw){
-        final InputReader input = new InputReader(raw);
-        new ExecuteContext(input,new Object()); //构造器会自动 input.setContext(this)，后三参在无分支的 panic 路径上不会被解引用
+    public static InputReader<Object> readerOf(final @Nonnull String raw){
+        final InputReader<Object> input = new InputReader<>(raw);
+        new ExecuteContext<>(input,new Object()); //构造器会自动 input.setContext(this)，后三参在无分支的 panic 路径上不会被解引用
         return input;
     }
 

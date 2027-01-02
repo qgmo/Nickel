@@ -111,7 +111,7 @@ public final class TestSNBTReader {
      * 按用例的 mode 选择解析入口（compound=readNBTFromInput，single=readSingleNBTFromInput）
      */
     private static @Nonnull NBTTagCompound parse(final @Nonnull SNBTTestSupport.SNBTCase data) throws NickelException {
-        final InputReader input = SNBTTestSupport.newInput(data.input);
+        final InputReader<Object> input = SNBTTestSupport.newInput(data.input);
         if("single".equals(data.mode)) return SNBTReader.readSingleNBTFromInput(input);
         return SNBTReader.readNBTFromInput(input);
     }

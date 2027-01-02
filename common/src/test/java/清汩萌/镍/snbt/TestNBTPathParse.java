@@ -72,7 +72,7 @@ public final class TestNBTPathParse extends 镍测试 {
             return;
         }
         try{
-            final InputReader input = NBTPathTestSupport.readerOf(c.input);
+            final InputReader<Object> input = NBTPathTestSupport.readerOf(c.input);
             final NBTPath path = NBTPathReader.readPathFromInput(input);
             镍测试._镍日志_.info("解析用例[{}] 输入=<{}> 结果=<{}>",c.name,c.input,path);
             if(c.expected != null) Assertions.assertEquals(c.expected,path.toString(),"用例："+c.name);
@@ -120,7 +120,7 @@ public final class TestNBTPathParse extends 镍测试 {
     @Test
     public void whitespaceAsymmetryTest() throws NickelException {
         Assertions.assertEquals(2,NBTPathTestSupport.parse("a. b").length());
-        final InputReader input = NBTPathTestSupport.readerOf("a .b");
+        final InputReader<Object> input = NBTPathTestSupport.readerOf("a .b");
         final NBTPath path = NBTPathReader.readPathFromInput(input);
         Assertions.assertEquals(1,path.length());
         Assertions.assertEquals(" .b",input.getSubInput(input.getCursor()));

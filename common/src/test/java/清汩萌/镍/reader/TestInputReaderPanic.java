@@ -49,9 +49,9 @@ import javax.annotation.Nonnull;
  */
 public final class TestInputReaderPanic {
 
-    private static @Nonnull InputReader withContext(final @Nonnull String input){
-        final @Nonnull InputReader reader = new InputReader(input);
-        new ExecuteContext(reader,new Object());//构造器自动 input.setContext(this)
+    private static @Nonnull InputReader<Object> withContext(final @Nonnull String input){
+        final @Nonnull InputReader<Object> reader = new InputReader<>(input);
+        new ExecuteContext<>(reader,new Object());//构造器自动 input.setContext(this)
         return reader;
     }
 
@@ -61,7 +61,7 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void panicWithoutContextThrowsCommandExceptionTest(){
-        final @Nonnull InputReader reader = new InputReader("abc");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc");
         Assertions.assertThrows(NickelException.class,() -> reader.expect('x'));
     }
 
@@ -71,7 +71,7 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void readBooleanWithoutContextCommandExceptionTest(){
-        final @Nonnull InputReader reader = new InputReader("yes");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("yes");
         Assertions.assertThrows(NickelException.class,reader::readBoolean);
     }
 
@@ -81,7 +81,7 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void readIntWithoutContextCommandExceptionTest(){
-        final @Nonnull InputReader reader = new InputReader("abc");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc");
         Assertions.assertThrows(NickelException.class,reader::readInt);
     }
 
@@ -91,7 +91,7 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void readStringWithoutContextCommandExceptionTest(){
-        final @Nonnull InputReader reader = new InputReader("\"a");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("\"a");
         Assertions.assertThrows(NickelException.class,reader::readString);
     }
 
@@ -101,7 +101,7 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void panicNoBranchRuntimeExceptionTest(){
-        final @Nonnull InputReader reader = withContext("abc");
+        final @Nonnull InputReader<Object> reader = withContext("abc");
         final @Nonnull NickelRuntimeException e = Assertions.assertThrows(
                 NickelRuntimeException.class,
                 () -> reader.panic(0,"nickel.command.syntax.eof")
@@ -117,8 +117,8 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void panicDispatchByBranchTest(){
-        final @Nonnull InputReader reader = new InputReader("abc");
-        final @Nonnull CommandContext ctx = new ExecuteContext(reader,new Object());
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc");
+        final @Nonnull CommandContext<Object> ctx = new ExecuteContext<>(reader,new Object());
         final @Nonnull CommandBranch branch = new CommandBranch(Neumes.CLOSING);
         final CommandContext.ContextStack<CommandBranch> stack = ctx.enter(branch);
         final @Nonnull NickelCommandException e = Assertions.assertThrows(
@@ -140,7 +140,7 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void expectHitTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("abc");//命中路径不依赖 context
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc");//命中路径不依赖 context
         reader.expect('a');
         Assertions.assertEquals(1,reader.getCursor());
         Assertions.assertEquals('b',reader.peek());
@@ -152,7 +152,7 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void expectWrongCharTest(){
-        final @Nonnull InputReader reader = withContext("abc");
+        final @Nonnull InputReader<Object> reader = withContext("abc");
         Assertions.assertThrows(NickelRuntimeException.class,() -> reader.expect('x'));
         Assertions.assertEquals(0,reader.getCursor());//未消费
     }
@@ -163,7 +163,7 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void expectEOFTest(){
-        final @Nonnull InputReader reader = withContext("");
+        final @Nonnull InputReader<Object> reader = withContext("");
         Assertions.assertThrows(NickelException.class,() -> reader.expect('a'));
     }
 
@@ -173,7 +173,7 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void expectOrEndHitTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("ab");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("ab");
         reader.expectOrEnd('a');
         Assertions.assertEquals(1,reader.getCursor());
     }
@@ -184,7 +184,7 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void expectOrEndWrongCharTest(){
-        final @Nonnull InputReader reader = withContext("b");
+        final @Nonnull InputReader<Object> reader = withContext("b");
         Assertions.assertThrows(NickelException.class,() -> reader.expectOrEnd('a'));
     }
 
@@ -194,7 +194,7 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void expectOrEndEOFSignalTest(){
-        final @Nonnull InputReader reader = new InputReader("");//信号路径不依赖 context
+        final @Nonnull InputReader<Object> reader = new InputReader<>("");//信号路径不依赖 context
         final @Nonnull NickelScanEOFSignal signal = Assertions.assertThrows(
                 NickelScanEOFSignal.class,
                 () -> reader.expectOrEnd('a')
@@ -210,11 +210,11 @@ public final class TestInputReaderPanic {
      */
     @Test
     public void contextBindingTest(){
-        final @Nonnull InputReader reader = new InputReader("abc");
-        final @Nonnull CommandContext ctx = new ExecuteContext(reader,new Object());
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc");
+        final @Nonnull CommandContext<Object> ctx = new ExecuteContext<>(reader,new Object());
         Assertions.assertSame(ctx,reader.getContext());
         Assertions.assertSame(reader,ctx.input);
-        final @Nonnull CommandContext another = new ExecuteContext(new InputReader(""),new Object());
+        final @Nonnull CommandContext<Object> another = new ExecuteContext<>(new InputReader<>(""),new Object());
         reader.setContext(another);
         Assertions.assertSame(another,reader.getContext());
     }

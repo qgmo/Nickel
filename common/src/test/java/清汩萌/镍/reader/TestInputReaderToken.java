@@ -49,9 +49,9 @@ import java.util.stream.Stream;
  */
 public final class TestInputReaderToken {
 
-    private static @Nonnull InputReader withContext(final @Nonnull String input){
-        final @Nonnull InputReader reader = new InputReader(input);
-        new ExecuteContext(reader,new Object());//构造器自动 input.setContext(this)
+    private static @Nonnull InputReader<Object> withContext(final @Nonnull String input){
+        final @Nonnull InputReader<Object> reader = new InputReader<>(input);
+        new ExecuteContext<>(reader,new Object());//构造器自动 input.setContext(this)
         return reader;
     }
 
@@ -61,11 +61,11 @@ public final class TestInputReaderToken {
      */
     @Test
     public void skipWhitespacesTest(){
-        final @Nonnull InputReader reader = new InputReader("  \t\n x");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("  \t\n x");
         reader.skipWhitespaces();
         Assertions.assertEquals(5,reader.getCursor());
         Assertions.assertEquals('x',reader.peek());
-        final @Nonnull InputReader ideographic = new InputReader("　x");//全角空格
+        final @Nonnull InputReader<Object> ideographic = new InputReader<>("　x");//全角空格
         ideographic.skipWhitespaces();
         Assertions.assertEquals('x',ideographic.peek());
     }
@@ -76,10 +76,10 @@ public final class TestInputReaderToken {
      */
     @Test
     public void skipWhitespacesAtEOFTest(){
-        final @Nonnull InputReader empty = new InputReader("");
+        final @Nonnull InputReader<Object> empty = new InputReader<>("");
         empty.skipWhitespaces();
         Assertions.assertEquals(0,empty.getCursor());
-        final @Nonnull InputReader blank = new InputReader("   ");
+        final @Nonnull InputReader<Object> blank = new InputReader<>("   ");
         blank.skipWhitespaces();
         Assertions.assertEquals(3,blank.getCursor());
         Assertions.assertFalse(blank.canRead());
@@ -91,12 +91,12 @@ public final class TestInputReaderToken {
      */
     @Test
     public void skipContentsTest(){
-        final @Nonnull InputReader reader = new InputReader("abc def");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc def");
         reader.skipContents();
         Assertions.assertEquals(3,reader.getCursor());
         reader.skipContents();//已在空白处，不动
         Assertions.assertEquals(3,reader.getCursor());
-        final @Nonnull InputReader noWs = new InputReader("abc");
+        final @Nonnull InputReader<Object> noWs = new InputReader<>("abc");
         noWs.skipContents();
         Assertions.assertEquals(3,noWs.getCursor());
         Assertions.assertFalse(noWs.canRead());
@@ -121,7 +121,7 @@ public final class TestInputReaderToken {
     @ParameterizedTest
     @MethodSource("pullDataForReadToken")
     public void readTokenTest(final @Nonnull String input,final @Nonnull String expected,final int cursorAfter){
-        final @Nonnull InputReader reader = new InputReader(input);
+        final @Nonnull InputReader<Object> reader = new InputReader<>(input);
         final @Nonnull String token = reader.readToken();
         镍测试._镍日志_.info("readTokenTest input=[{}] token=[{}] cursor={}",input,token,reader.getCursor());
         Assertions.assertEquals(expected,token);
@@ -134,7 +134,7 @@ public final class TestInputReaderToken {
      */
     @Test
     public void readTokenSequenceTest(){
-        final @Nonnull InputReader reader = new InputReader("a bb  ccc");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("a bb  ccc");
         Assertions.assertEquals("a",reader.readToken());
         Assertions.assertEquals("bb",reader.readToken());
         Assertions.assertEquals("ccc",reader.readToken());
@@ -158,7 +158,7 @@ public final class TestInputReaderToken {
     @ParameterizedTest
     @MethodSource("pullDataForIsRemainingEmpty")
     public void isRemainingEmptyTest(final @Nonnull String input,final boolean expected){
-        final @Nonnull InputReader reader = new InputReader(input);
+        final @Nonnull InputReader<Object> reader = new InputReader<>(input);
         Assertions.assertEquals(expected,reader.isRemainingEmpty());
         Assertions.assertEquals(0,reader.getCursor());//游标不动
     }
@@ -169,7 +169,7 @@ public final class TestInputReaderToken {
      */
     @Test
     public void isRemainingEmptyAfterConsumeTest(){
-        final @Nonnull InputReader reader = new InputReader("ab");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("ab");
         Assertions.assertFalse(reader.isRemainingEmpty());
         reader.read();
         reader.read();
@@ -183,13 +183,13 @@ public final class TestInputReaderToken {
      */
     @Test
     public void readRemainingTest(){
-        final @Nonnull InputReader reader = new InputReader("hello");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("hello");
         reader.read();
         reader.read();
         Assertions.assertEquals("llo",reader.readRemaining());
         Assertions.assertEquals(reader.getLength(),reader.getCursor());
         Assertions.assertEquals("",reader.readRemaining());//EOF 再读为空串
-        Assertions.assertEquals("",new InputReader("").readRemaining());
+        Assertions.assertEquals("",new InputReader<>("").readRemaining());
     }
 
     /**
@@ -198,7 +198,7 @@ public final class TestInputReaderToken {
      */
     @Test
     public void readRemainingKeepsWhitespaceTest(){
-        final @Nonnull InputReader reader = new InputReader("a  b");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("a  b");
         reader.read();
         Assertions.assertEquals("  b",reader.readRemaining());
     }
@@ -227,7 +227,7 @@ public final class TestInputReaderToken {
     @ParameterizedTest
     @MethodSource("pullDataForReadString")
     public void readStringTest(final @Nonnull String input,final @Nonnull String expected) throws Exception {
-        final @Nonnull InputReader reader = new InputReader(input);
+        final @Nonnull InputReader<Object> reader = new InputReader<>(input);
         final @Nonnull String result = reader.readString();
         镍测试._镍日志_.info("readStringTest input=[{}] result=[{}]",input,result);
         Assertions.assertEquals(expected,result);
@@ -239,7 +239,7 @@ public final class TestInputReaderToken {
      */
     @Test
     public void readStringCursorAfterQuoteTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("\"a b\" c");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("\"a b\" c");
         reader.readString();
         Assertions.assertEquals(5,reader.getCursor());
         Assertions.assertEquals(' ',reader.peek());
@@ -251,7 +251,7 @@ public final class TestInputReaderToken {
      */
     @Test
     public void readStringUnclosedTest(){
-        final @Nonnull InputReader reader = withContext("\"abc");
+        final @Nonnull InputReader<Object> reader = withContext("\"abc");
         Assertions.assertThrows(NickelRuntimeException.class,reader::readString);
     }
 
@@ -261,7 +261,7 @@ public final class TestInputReaderToken {
      */
     @Test
     public void readStringTruncatedEscapeTest(){
-        final @Nonnull InputReader reader = withContext("\"a\\");
+        final @Nonnull InputReader<Object> reader = withContext("\"a\\");
         Assertions.assertThrows(NickelException.class,reader::readString);
     }
 
@@ -271,7 +271,7 @@ public final class TestInputReaderToken {
      */
     @Test
     public void scanStringQuotedCursorTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("\"a b\" tail");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("\"a b\" tail");
         reader.scanString();
         Assertions.assertEquals(5,reader.getCursor());
         Assertions.assertEquals(' ',reader.peek());
@@ -283,7 +283,7 @@ public final class TestInputReaderToken {
      */
     @Test
     public void scanStringEscapedQuoteTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("\"a\\\"b\" t");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("\"a\\\"b\" t");
         reader.scanString();
         Assertions.assertEquals(6,reader.getCursor());//停在真正闭合引号后
         Assertions.assertEquals(' ',reader.peek());
@@ -295,10 +295,10 @@ public final class TestInputReaderToken {
      */
     @Test
     public void scanStringUnquotedTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("abc def");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc def");
         reader.scanString();
         Assertions.assertEquals(3,reader.getCursor());
-        final @Nonnull InputReader padded = new InputReader("  ab c");
+        final @Nonnull InputReader<Object> padded = new InputReader<>("  ab c");
         padded.scanString();
         Assertions.assertEquals(4,padded.getCursor());
     }
@@ -309,7 +309,7 @@ public final class TestInputReaderToken {
      */
     @Test
     public void scanStringUnclosedEOFSignalTest(){
-        final @Nonnull InputReader reader = new InputReader("\"abc");//无需 context，信号在 panic 之前抛出
+        final @Nonnull InputReader<Object> reader = new InputReader<>("\"abc");//无需 context，信号在 panic 之前抛出
         final @Nonnull NickelScanEOFSignal signal = Assertions.assertThrows(NickelScanEOFSignal.class,reader::scanString);
         Assertions.assertSame(NickelScanEOFSignal.INSTANCE,signal);
     }
@@ -320,7 +320,7 @@ public final class TestInputReaderToken {
      */
     @Test
     public void scanStringTruncatedEscapeEOFSignalTest(){
-        final @Nonnull InputReader reader = new InputReader("\"a\\");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("\"a\\");
         Assertions.assertSame(
                 NickelScanEOFSignal.INSTANCE,
                 Assertions.assertThrows(NickelScanEOFSignal.class,reader::scanString)

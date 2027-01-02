@@ -47,7 +47,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void constructorNullTest(){
-        Assertions.assertThrows(NullPointerException.class,() -> new InputReader(null));
+        Assertions.assertThrows(NullPointerException.class,() -> new InputReader<>(null));
     }
 
     /**
@@ -56,7 +56,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void emptyInputTest(){
-        final @Nonnull InputReader reader = new InputReader("");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("");
         Assertions.assertFalse(reader.canRead());
         Assertions.assertFalse(reader.canRead(1));
         Assertions.assertEquals(0,reader.getLength());
@@ -71,8 +71,8 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void canReadZeroAtEOFTest(){
-        Assertions.assertThrows(IllegalArgumentException.class,() -> new InputReader("").canRead(0));
-        final @Nonnull InputReader reader = new InputReader("ab");
+        Assertions.assertThrows(IllegalArgumentException.class,() -> new InputReader<>("").canRead(0));
+        final @Nonnull InputReader<Object> reader = new InputReader<>("ab");
         reader.read();
         reader.read();
         Assertions.assertFalse(reader.canRead());
@@ -85,7 +85,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void peekReadOnEmptyThrowTest(){
-        final @Nonnull InputReader reader = new InputReader("");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("");
         Assertions.assertThrows(ArrayIndexOutOfBoundsException.class,reader::peek);
         Assertions.assertThrows(ArrayIndexOutOfBoundsException.class,reader::read);
     }
@@ -96,7 +96,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void peekDoesNotAdvanceTest(){
-        final @Nonnull InputReader reader = new InputReader("ab");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("ab");
         Assertions.assertEquals('a',reader.peek());
         Assertions.assertEquals('a',reader.peek());
         Assertions.assertEquals(0,reader.getCursor());
@@ -108,7 +108,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void readAdvancesTest(){
-        final @Nonnull InputReader reader = new InputReader("abc");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc");
         Assertions.assertEquals('a',reader.read());
         Assertions.assertEquals('b',reader.read());
         Assertions.assertEquals('c',reader.read());
@@ -123,7 +123,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void canReadLenBoundaryTest(){
-        final @Nonnull InputReader reader = new InputReader("abc");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc");
         Assertions.assertTrue(reader.canRead(3));
         Assertions.assertFalse(reader.canRead(4));
         reader.read();
@@ -137,14 +137,14 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void skipTest(){
-        final @Nonnull InputReader reader = new InputReader("ab");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("ab");
         reader.skip();
         Assertions.assertEquals(1,reader.getCursor());
         reader.skip();
         Assertions.assertEquals(2,reader.getCursor());
         reader.skip();//EOF 处无操作
         Assertions.assertEquals(2,reader.getCursor());
-        final @Nonnull InputReader empty = new InputReader("");
+        final @Nonnull InputReader<Object> empty = new InputReader<>("");
         empty.skip();
         Assertions.assertEquals(0,empty.getCursor());
     }
@@ -155,7 +155,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void unreadRestoresTest(){
-        final @Nonnull InputReader reader = new InputReader("ab");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("ab");
         Assertions.assertEquals('a',reader.read());
         reader.unread();
         Assertions.assertEquals(0,reader.getCursor());
@@ -168,7 +168,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void unreadNoLowerBoundTest(){
-        final @Nonnull InputReader reader = new InputReader("a");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("a");
         Assertions.assertFalse(reader.canUnread());//游标 0 处不可回退
         reader.unread();
         Assertions.assertEquals(-1,reader.getCursor());
@@ -181,7 +181,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void canUnreadTest(){
-        final @Nonnull InputReader reader = new InputReader("ab");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("ab");
         Assertions.assertFalse(reader.canUnread());
         reader.read();
         Assertions.assertTrue(reader.canUnread());
@@ -197,7 +197,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void skipIfTest(){
-        final @Nonnull InputReader reader = new InputReader("ab");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("ab");
         Assertions.assertFalse(reader.skipIf('x'));
         Assertions.assertEquals(0,reader.getCursor());
         Assertions.assertTrue(reader.skipIf('a'));
@@ -213,7 +213,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void setCursorRoundTripTest(){
-        final @Nonnull InputReader reader = new InputReader("abc");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc");
         reader.setCursor(2);
         Assertions.assertEquals(2,reader.getCursor());
         Assertions.assertEquals('c',reader.peek());
@@ -232,7 +232,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void setCursorBeyondPeekThrowsTest(){
-        final @Nonnull InputReader reader = new InputReader("abc");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("abc");
         reader.setCursor(reader.getLength());
         Assertions.assertThrows(ArrayIndexOutOfBoundsException.class,reader::peek);
     }
@@ -243,7 +243,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void chineseCodepointTest(){
-        final @Nonnull InputReader reader = new InputReader("天圆地方");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("天圆地方");
         Assertions.assertEquals(4,reader.getLength());
         Assertions.assertEquals('天',reader.read());
         Assertions.assertEquals('圆',reader.peek());
@@ -258,7 +258,7 @@ public final class TestInputReaderCursor {
     @Test
     public void surrogatePairTest(){
         final @Nonnull String raw = "a😀b";
-        final @Nonnull InputReader reader = new InputReader(raw);
+        final @Nonnull InputReader<Object> reader = new InputReader<>(raw);
         Assertions.assertEquals(4,raw.length());//char 数
         Assertions.assertEquals(3,reader.getLength());//码点数
         Assertions.assertEquals('a',reader.read());
@@ -275,7 +275,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void getSubInputTest(){
-        final @Nonnull InputReader reader = new InputReader("hello");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("hello");
         Assertions.assertEquals("hello",reader.getSubInput(0,5));
         Assertions.assertEquals("ell",reader.getSubInput(1,4));
         Assertions.assertEquals("",reader.getSubInput(2,2));
@@ -289,7 +289,7 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void getSubInputInvalidRangeTest(){
-        final @Nonnull InputReader reader = new InputReader("hello");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("hello");
         Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> reader.getSubInput(3,1)
@@ -302,14 +302,14 @@ public final class TestInputReaderCursor {
      */
     @Test
     public void skipCodepointsTest(){
-        final @Nonnull InputReader reader = new InputReader("aaab");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("aaab");
         reader.skipCodepoints('a');
         Assertions.assertEquals(3,reader.getCursor());
         reader.skipCodepoints('x');//未命中不动
         Assertions.assertEquals(3,reader.getCursor());
         reader.skipCodepoints('b');//跳完到 EOF 安全停下
         Assertions.assertEquals(4,reader.getCursor());
-        final @Nonnull InputReader emoji = new InputReader("😀😀x");
+        final @Nonnull InputReader<Object> emoji = new InputReader<>("😀😀x");
         emoji.skipCodepoints(0x1F600);
         Assertions.assertEquals(2,emoji.getCursor());
         Assertions.assertEquals('x',emoji.peek());
@@ -322,7 +322,7 @@ public final class TestInputReaderCursor {
     @Test
     public void getInputTest(){
         final @Nonnull String raw = "  天 'a\"b' 114514";
-        final @Nonnull InputReader reader = new InputReader(raw);
+        final @Nonnull InputReader<Object> reader = new InputReader<>(raw);
         reader.readToken();
         Assertions.assertEquals(raw,reader.getInput());//消费不影响原文
     }

@@ -48,9 +48,9 @@ import java.util.stream.Stream;
 public final class TestInputReaderNumber {
     private static final double EPSILON_DOUBLE = 1e-9;
 
-    private static @Nonnull InputReader withContext(final @Nonnull String input){
-        final @Nonnull InputReader reader = new InputReader(input);
-        new ExecuteContext(reader,new Object());//构造器自动 input.setContext(this)
+    private static @Nonnull InputReader<Object> withContext(final @Nonnull String input){
+        final @Nonnull InputReader<Object> reader = new InputReader<>(input);
+        new ExecuteContext<>(reader,new Object());//构造器自动 input.setContext(this)
         return reader;
     }
 
@@ -76,7 +76,7 @@ public final class TestInputReaderNumber {
     @ParameterizedTest
     @MethodSource("pullDataForReadIntValid")
     public void readIntValidTest(final @Nonnull String input,final int expected) throws Exception {
-        final @Nonnull InputReader reader = new InputReader(input);
+        final @Nonnull InputReader<Object> reader = new InputReader<>(input);
         final int value = reader.readInt();
         镍测试._镍日志_.info("readIntValidTest input=[{}] value={}",input,value);
         Assertions.assertEquals(expected,value);
@@ -103,7 +103,7 @@ public final class TestInputReaderNumber {
     @ParameterizedTest
     @MethodSource("pullDataForReadIntInvalid")
     public void readIntInvalidTest(final @Nonnull String input){
-        final @Nonnull InputReader reader = withContext(input);
+        final @Nonnull InputReader<Object> reader = withContext(input);
         Assertions.assertThrows(NickelException.class,reader::readInt,"input: "+input);
     }
 
@@ -113,10 +113,10 @@ public final class TestInputReaderNumber {
      */
     @Test
     public void readIntRollbackTest(){
-        final @Nonnull InputReader overflow = withContext("  2147483648");
+        final @Nonnull InputReader<Object> overflow = withContext("  2147483648");
         Assertions.assertThrows(NickelException.class,overflow::readInt);
         Assertions.assertEquals(2,overflow.getCursor());//回滚到空白之后
-        final @Nonnull InputReader dotted = withContext("1.5");
+        final @Nonnull InputReader<Object> dotted = withContext("1.5");
         Assertions.assertThrows(NickelException.class,dotted::readInt);
         Assertions.assertEquals(0,dotted.getCursor());
     }
@@ -138,7 +138,7 @@ public final class TestInputReaderNumber {
     @ParameterizedTest
     @MethodSource("pullDataForReadLongValid")
     public void readLongValidTest(final @Nonnull String input,final long expected) throws Exception {
-        Assertions.assertEquals(expected,new InputReader(input).readLong());
+        Assertions.assertEquals(expected,new InputReader<>(input).readLong());
     }
 
     /**
@@ -147,7 +147,7 @@ public final class TestInputReaderNumber {
      */
     @Test
     public void readLongInvalidTest(){
-        final @Nonnull InputReader overflow = withContext("9223372036854775808");
+        final @Nonnull InputReader<Object> overflow = withContext("9223372036854775808");
         Assertions.assertThrows(NickelException.class,overflow::readLong);
         Assertions.assertEquals(0,overflow.getCursor());
         Assertions.assertThrows(NickelException.class,withContext("1.0")::readLong);
@@ -174,7 +174,7 @@ public final class TestInputReaderNumber {
     @ParameterizedTest
     @MethodSource("pullDataForReadDoubleValid")
     public void readDoubleValidTest(final @Nonnull String input,final double expected) throws Exception {
-        Assertions.assertEquals(expected,new InputReader(input).readDouble(),EPSILON_DOUBLE,"input: "+input);
+        Assertions.assertEquals(expected,new InputReader<>(input).readDouble(),EPSILON_DOUBLE,"input: "+input);
     }
 
     /**
@@ -183,12 +183,12 @@ public final class TestInputReaderNumber {
      */
     @Test
     public void readDoubleNoScientificNotationTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("1e5");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("1e5");
         Assertions.assertEquals(1.0,reader.readDouble(),EPSILON_DOUBLE);
         Assertions.assertEquals("e5",reader.readRemaining());//指数部分留在流中
-        final @Nonnull InputReader upper = new InputReader("1E5");
+        final @Nonnull InputReader<Object> upper = new InputReader<>("1E5");
         Assertions.assertEquals(1.0,upper.readDouble(),EPSILON_DOUBLE);
-        final @Nonnull InputReader frac = new InputReader("1.5e-3");
+        final @Nonnull InputReader<Object> frac = new InputReader<>("1.5e-3");
         Assertions.assertEquals(1.5,frac.readDouble(),EPSILON_DOUBLE);
         Assertions.assertEquals('e',frac.peek());
     }
@@ -212,7 +212,7 @@ public final class TestInputReaderNumber {
     @ParameterizedTest
     @MethodSource("pullDataForReadDoubleInvalid")
     public void readDoubleInvalidTest(final @Nonnull String input){
-        final @Nonnull InputReader reader = withContext(input);
+        final @Nonnull InputReader<Object> reader = withContext(input);
         Assertions.assertThrows(NickelException.class,reader::readDouble,"input: "+input);
     }
 
@@ -222,7 +222,7 @@ public final class TestInputReaderNumber {
      */
     @Test
     public void readDoubleRollbackTest(){
-        final @Nonnull InputReader reader = withContext(" ..");
+        final @Nonnull InputReader<Object> reader = withContext(" ..");
         Assertions.assertThrows(NickelException.class,reader::readDouble);
         Assertions.assertEquals(1,reader.getCursor());
     }
@@ -262,7 +262,7 @@ public final class TestInputReaderNumber {
     @ParameterizedTest
     @MethodSource("pullDataForReadBooleanValid")
     public void readBooleanValidTest(final @Nonnull String input,final boolean expected) throws Exception {
-        Assertions.assertEquals(expected,new InputReader(input).readBoolean(),"input: "+input);
+        Assertions.assertEquals(expected,new InputReader<>(input).readBoolean(),"input: "+input);
     }
 
     public static @Nonnull Stream<String> pullDataForReadBooleanInvalid(){
@@ -283,7 +283,7 @@ public final class TestInputReaderNumber {
     @ParameterizedTest
     @MethodSource("pullDataForReadBooleanInvalid")
     public void readBooleanInvalidTest(final @Nonnull String input){
-        final @Nonnull InputReader reader = withContext(input);
+        final @Nonnull InputReader<Object> reader = withContext(input);
         Assertions.assertThrows(NickelException.class,reader::readBoolean,"input: "+input);
     }
 
@@ -293,7 +293,7 @@ public final class TestInputReaderNumber {
      */
     @Test
     public void readBooleanSequenceTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("true false 1 0");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("true false 1 0");
         Assertions.assertTrue(reader.readBoolean());
         Assertions.assertFalse(reader.readBoolean());
         Assertions.assertTrue(reader.readBoolean());
@@ -307,7 +307,7 @@ public final class TestInputReaderNumber {
      */
     @Test
     public void mixedNumberSequenceTest() throws Exception {
-        final @Nonnull InputReader reader = new InputReader("42 1919810 -2.5");
+        final @Nonnull InputReader<Object> reader = new InputReader<>("42 1919810 -2.5");
         Assertions.assertEquals(42,reader.readInt());
         Assertions.assertEquals(1919810L,reader.readLong());
         Assertions.assertEquals(-2.5,reader.readDouble(),EPSILON_DOUBLE);
